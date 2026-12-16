@@ -23,7 +23,11 @@
   ```bash
   cd /Users/fangs/workspace/side/audio-priority-bar && ./build.sh --dev
   ```
-  产物输出至 `dist/AudioPriorityBar-dev.app`（ad-hoc 签名，`.build/` 与 `dist/` 已在 `.gitignore` 中忽略）。
+- **正式 Release 编译并更新 `/Applications`**：
+  ```bash
+  cd /Users/fangs/workspace/side/audio-priority-bar && ./build.sh && pkill -x AudioPriorityBar; rm -rf /Applications/AudioPriorityBar.app && ditto dist/AudioPriorityBar.app /Applications/AudioPriorityBar.app && open /Applications/AudioPriorityBar.app
+  ```
+  产物为通用二进制（`arm64 + x86_64`，ad-hoc 签名，`.build/` 与 `dist/` 已在 `.gitignore` 中忽略）。
 
 ## 定制进度
 
@@ -39,7 +43,7 @@
   - 克隆上游 `2d1cb48`（v2.13.3）至 `side/audio-priority-bar`，切出 `feat/personal-fork` 分支。
   - 实现自定义设备别名、菜单栏 `.bothNamed` 短名模式、首次启动当前设备保序修复，以及大疆 DJI Mic Mini 接收器（`Wireless Mic Rx`）只读 USB 开关与电量感知。
   - 单元测试全部通过：`AudioPriorityCoreTests` **158/158** + `AudioPriorityBarTests` **215/215**（共 373 项）。
-  - 真机实测：在 DJI Mic Mini 接收器已插着且发射器关机（实测抓包 `linkMask = 0`）状态下，`./build.sh --dev` 编译签名并启动 `dist/AudioPriorityBar-dev.app`（PID `98833`），成功跳过排第 1 的 `Wireless Mic Rx` 并自动切至第 2 顺位 `MacBook Pro麦克风`。
+  - 正式版安装验收：`./build.sh` 编译 Universal Release（`arm64 + x86_64`，15MB，`SUFeedURL` 为空）并安装至 `/Applications/AudioPriorityBar.app`，`codesign --verify --deep --strict` 通过，已清理旧 `dist/AudioPriorityBar-dev.app` 并从 `/Applications/AudioPriorityBar.app` 启动运行（PID `7748`），DJI Mic Mini 关机自动跳过生效（输入保持 `MacBook Pro麦克风`，输出保持 `外置耳机`）。
 - **尚未进行 / 待用户实测**：
   - 发射器**开机→自动切回大疆麦+电量显示**与**开机后关机→3 秒防抖切回备用麦**的实机双向切换待欧吉安手头开一下发射器亲自验证。
-  - 尚未打包正式 Release 安装至 `/Applications` 或开启开机自启，尚未在 GitHub（`imfangs`）创建远端仓库。
+  - 尚未在 App 设置中开启「Open at Login」（可在 `/Applications` 版里自行打开），尚未在 GitHub（`imfangs`）创建远端仓库。
