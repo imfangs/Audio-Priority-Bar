@@ -41,6 +41,7 @@ public final class PriorityStore {
         static let activePriorityProfile = "activePriorityProfile"
         static let profileBeforeFocus = "profileBeforeFocus"
         static let acknowledgedVersion = "acknowledgedVersion"
+        static let deviceAliases = "deviceAliases"
     }
 
     /// Marks a microphone muted through its mute property rather than by
@@ -255,6 +256,12 @@ public final class PriorityStore {
             values[uid] = chosen
             defaults.set(values, forKey: key)
         }
+        if var aliasesMap = defaults.dictionary(forKey: Key.deviceAliases) as? [String: String],
+           let chosen = ([uid] + ids).compactMap({ aliasesMap[$0] }).first {
+            for old in ids { aliasesMap.removeValue(forKey: old) }
+            aliasesMap[uid] = chosen
+            defaults.set(aliasesMap, forKey: Key.deviceAliases)
+        }
     }
 
     /// A Bluetooth device forgotten while off stays out of the panel, though
@@ -301,6 +308,12 @@ public final class PriorityStore {
             }
         }
         remove(AudioDevice.pairingKey(of: uid), from: Key.separatelySelectedDevices)
+        if !knownDevices.contains(where: { $0.uid == uid }) {
+            var aliasesMap = deviceAliases
+            if aliasesMap.removeValue(forKey: uid) != nil {
+                defaults.set(aliasesMap, forKey: Key.deviceAliases)
+            }
+        }
     }
 
     public var isManualMode: Bool {
@@ -384,9 +397,43 @@ public final class PriorityStore {
     public var menuBarDevices: MenuBarDevices {
         get {
             defaults.string(forKey: Key.menuBarDevices).flatMap(MenuBarDevices.init)
-                ?? .outputOnly
+                ?? .bothNamed
         }
         set { defaults.set(newValue.rawValue, forKey: Key.menuBarDevices) }
+    }
+
+    public var deviceAliases: [String: String] {
+        defaults.dictionary(forKey: Key.deviceAliases) as? [String: String] ?? [:]
+    }
+
+    public func alias(for device: AudioDevice) -> String? {
+        alias(forUID: device.uid)
+    }
+
+    public func alias(forUID uid: String) -> String? {
+        DeviceDisplayName.normalizeAlias(deviceAliases[uid])
+    }
+
+    public func setAlias(_ alias: String?, for device: AudioDevice) {
+        guard !device.isTransientAirPlay else { return }
+        var map = deviceAliases
+        if let normalized = DeviceDisplayName.normalizeAlias(alias) {
+            map[device.uid] = normalized
+        } else {
+            map.removeValue(forKey: device.uid)
+        }
+        defaults.set(map, forKey: Key.deviceAliases)
+    }
+
+    public func displayName(for device: AudioDevice) -> String {
+        alias(for: device) ?? device.name
+    }
+
+    public func menuBarShortName(for device: AudioDevice) -> String {
+        if let custom = alias(for: device) {
+            return DeviceDisplayName.menuBarShortName(for: custom, hasCustomAlias: true)
+        }
+        return DeviceDisplayName.menuBarShortName(for: device.name, hasCustomAlias: false)
     }
 
     public var showsMenuBarVolume: Bool {
@@ -565,6 +612,11 @@ public final class PriorityStore {
         category: OutputCategory
     ) {
         savePriorities(devices, key: priorityKey(role: .output, category: category))
+    }
+
+    public func hasSavedPriorities(role: DeviceRole, category: OutputCategory? = nil) -> Bool {
+        let key = priorityKey(role: role, category: category)
+        return !(defaults.stringArray(forKey: key) ?? []).isEmpty
     }
 
     public func firstSelectable(

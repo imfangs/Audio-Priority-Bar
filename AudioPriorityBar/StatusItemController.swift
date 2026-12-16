@@ -125,6 +125,11 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         action: nil,
         keyEquivalent: ""
     )
+    private let showNamesItem = NSMenuItem(
+        title: "Show Device Names",
+        action: nil,
+        keyEquivalent: ""
+    )
     /// Drawn into the button's template image rather than layered over it, so
     /// the system dims it on an inactive display and tints it when highlighted.
     /// While muted it is drawn by `muted(_:microphone:)` instead.
@@ -336,7 +341,8 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         case .showAll: "Show hidden and disconnected devices, \(model.showAll ? "on" : "off")"
         case .settings: "\(appDisplayName) Settings"
         case .updateNotice: "Updated to \(model.updatedToVersion ?? ""), Release Notes"
-        case .device(let id): model.listedDevices.first { $0.id == id }?.name ?? ""
+        case .device(let id):
+            model.listedDevices.first { $0.id == id }.map(model.displayName(for:)) ?? ""
         }
         NSAccessibility.post(
             element: NSApp as Any,
@@ -353,6 +359,9 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         muteItem.target = self
         muteItem.action = #selector(toggleMute)
         menu.addItem(muteItem)
+        showNamesItem.target = self
+        showNamesItem.action = #selector(toggleShowNames)
+        menu.addItem(showNamesItem)
         menu.addItem(.separator())
         updatesItem.target = self
         updatesItem.action = #selector(handleUpdatesItem)
@@ -379,6 +388,9 @@ final class StatusItemController: NSObject, NSWindowDelegate {
             _ = model.outlinesMenuBarIcon
             _ = model.redIconWhenManual
             _ = model.menuBarDevices
+            _ = model.deviceAliases
+            _ = model.currentInputDevice
+            _ = model.currentOutputDevice
             _ = model.showsMenuBarVolume
             // Only the microphone layer reads the pulse, and it has no
             // renderer of its own to watch.
@@ -487,6 +499,12 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         model.setMicrophoneMuted(!model.isMicrophoneMuted)
     }
 
+    @objc private func toggleShowNames() {
+        let next: MenuBarDevices = model.menuBarDevices == .bothNamed ? .both : .bothNamed
+        DebugLog.shared.write("menu bar icon: menuBarDevices = \(next.rawValue)")
+        model.setMenuBarDevices(next)
+    }
+
     private func togglePanel() {
         guard let button = statusItem.button else { return }
         if panel.isVisible {
@@ -529,6 +547,7 @@ final class StatusItemController: NSObject, NSWindowDelegate {
             ? "Unmute Microphone"
             : "Mute Microphone"
         muteItem.isEnabled = model.isMicrophoneMutable
+        showNamesItem.state = model.menuBarDevices == .bothNamed ? .on : .off
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
@@ -698,13 +717,22 @@ final class StatusItemController: NSObject, NSWindowDelegate {
     private func showSwitchNotice(_ devices: [AudioDevice]) {
         guard model.showsSwitchNotice, !devices.isEmpty else { return }
         DebugLog.shared.write("switch notice shown for \(devices.map(\.name))")
-        notice.showSwitch(NoticeContent.switched(to: devices, icon: noticeIcon))
+        notice.showSwitch(NoticeContent.switched(
+            to: devices,
+            icon: noticeIcon,
+            name: model.displayName(for:)
+        ))
     }
 
     private func showProfileNotice(_ profile: String, _ devices: [AudioDevice]) {
         guard model.showsSwitchNotice else { return }
         DebugLog.shared.write("profile notice shown for \"\(profile)\" with \(devices.map(\.name))")
-        notice.showSwitch(NoticeContent.applied(profile: profile, devices: devices, icon: noticeIcon))
+        notice.showSwitch(NoticeContent.applied(
+            profile: profile,
+            devices: devices,
+            icon: noticeIcon,
+            name: model.displayName(for:)
+        ))
     }
 
     private func noticeIcon(_ device: AudioDevice) -> String {
@@ -752,6 +780,12 @@ final class StatusItemController: NSObject, NSWindowDelegate {
 
     private var statusDescription: String {
         var values = [model.isManualMode ? "Manual" : "Automatic"]
+        if let output = model.currentOutputDevice {
+            values.append("output \(model.displayName(for: output))")
+        }
+        if let input = model.currentInputDevice {
+            values.append("microphone \(model.displayName(for: input))")
+        }
         if let category = model.activeOutputCategory {
             values.append(category == .speaker ? "speakers" : "headphones")
         }
@@ -786,7 +820,7 @@ struct StatusLabel: View {
     enum RenderMode { case full, glyphs, micRed }
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: isNamed ? 3 : 2) {
             if showsInput {
                 if isLabeled {
                     Text("in:")
@@ -804,7 +838,19 @@ struct StatusLabel: View {
                         mutedMicrophone
                     } else {
                         Image(systemName: Self.filled(inputIcon))
+                            .opacity(isolateMic ? 0 : 1)
                     }
+                }
+                if isNamed, let inputShortName {
+                    Text(inputShortName)
+                        .font(.system(size: 12, weight: .medium))
+                        .lineLimit(1)
+                        .fixedSize()
+                        .opacity(isolateMic ? 0 : 1)
+                    Text("·")
+                        .font(.system(size: 12, weight: .semibold))
+                        .padding(.horizontal, 1)
+                        .opacity(isolateMic ? 0 : 0.45)
                 }
                 if isLabeled {
                     Text("out:")
@@ -834,6 +880,14 @@ struct StatusLabel: View {
             }
             .opacity(isolateMic ? 0 : 1)
 
+            if isNamed, let outputShortName {
+                Text(outputShortName)
+                    .font(.system(size: 12, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .opacity(isolateMic ? 0 : 1)
+            }
+
             // Only beside hardware glyphs with a controllable volume. Kept
             // while muted so muting does not change the width.
             if model.showsMenuBarVolume, hardwareIcon != nil, model.isVolumeControllable {
@@ -860,8 +914,8 @@ struct StatusLabel: View {
         }
         // The 13-point menu bar font draws glyphs smaller than the system's
         // own menu extras, such as Sound and Wi-Fi.
-        .font(.system(size: 14))
-        .padding(.horizontal, isFramed ? 4 : 0)
+        .font(.system(size: isNamed ? 13 : 14))
+        .padding(.horizontal, isFramed ? 5 : (isNamed ? 2 : 0))
         .padding(.vertical, isFramed ? 2 : 0)
         .overlay {
             // Whole points only: a fractional width lands on half pixels and
@@ -881,6 +935,20 @@ struct StatusLabel: View {
 
     private var isLabeled: Bool { model.menuBarDevices == .bothLabeled }
 
+    private var isNamed: Bool { model.menuBarDevices == .bothNamed }
+
+    private var inputShortName: String? {
+        guard let input = model.currentInputDevice else { return nil }
+        let label = model.menuBarShortName(for: input)
+        return label.isEmpty ? nil : label
+    }
+
+    private var outputShortName: String? {
+        guard let output = model.currentOutputDevice else { return nil }
+        let label = model.menuBarShortName(for: output)
+        return label.isEmpty ? nil : label
+    }
+
     private var isolateMic: Bool { mode == .micRed }
 
     /// Whether the microphone gets its own glyph. Unlabeled, a mic that is
@@ -889,6 +957,7 @@ struct StatusLabel: View {
         switch model.menuBarDevices {
         case .outputOnly: false
         case .bothLabeled: true
+        case .bothNamed: model.currentInputDevice != nil
         case .both:
             model.currentInputDevice.map { input in
                 model.currentOutputDevice.map { !input.isSameDevice(as: $0) } ?? true

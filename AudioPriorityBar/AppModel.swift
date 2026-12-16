@@ -150,6 +150,7 @@ final class AppModel {
     var lightsBusylightWhileRecording: Bool
     var outlinesMenuBarIcon: Bool
     var menuBarDevices: MenuBarDevices
+    var deviceAliases: [String: String]
     var showsMenuBarVolume: Bool
     var pulsesMutedMicrophone: Bool
     var redIconWhenManual: Bool
@@ -272,6 +273,7 @@ final class AppModel {
         lightsBusylightWhileRecording = store.lightsBusylightWhileRecording
         outlinesMenuBarIcon = store.outlinesMenuBarIcon
         menuBarDevices = store.menuBarDevices
+        deviceAliases = store.deviceAliases
         showsMenuBarVolume = store.showsMenuBarVolume
         pulsesMutedMicrophone = store.pulsesMutedMicrophone
         redIconWhenManual = store.redIconWhenManual
@@ -284,6 +286,7 @@ final class AppModel {
     func start() {
         guard !hasStarted else { return }
         refreshDevices()
+        seedActiveDevicesIfUnranked()
         followedOutputCategory = activeOutputCategory
         refreshVolume()
         battery.refresh()
@@ -297,6 +300,37 @@ final class AppModel {
             refreshMute()
         }
         hasStarted = true
+    }
+
+    /// On first launch before any priorities are saved, put the currently
+    /// active macOS input/output at #1 so launching the app does not abruptly
+    /// jump to whichever device CoreAudio enumerated first (e.g. iPhone mic).
+    private func seedActiveDevicesIfUnranked() {
+        var seeded = false
+        if let input = currentInputDevice,
+           !input.isTransientAirPlay,
+           !store.isNeverUse(input),
+           !store.hasSavedPriorities(role: .input, category: activeOutputCategory) {
+            var ordered = inputDevices.filter { $0.uid != input.uid }
+            ordered.insert(input, at: 0)
+            store.savePriorities(ordered, microphonesFor: activeOutputCategory)
+            seeded = true
+        }
+        if let output = currentOutputDevice,
+           !output.isTransientAirPlay,
+           !store.isNeverUse(output) {
+            let category = store.category(for: output)
+            if !store.hasSavedPriorities(role: .output, category: category) {
+                let currentList = category == .headphone ? headphoneDevices : speakerDevices
+                var ordered = currentList.filter { $0.uid != output.uid }
+                ordered.insert(output, at: 0)
+                store.savePriorities(ordered, category: category)
+                seeded = true
+            }
+        }
+        if seeded {
+            refreshDevices()
+        }
     }
 
     func stop() {
@@ -722,6 +756,10 @@ final class AppModel {
                 }, uniquingKeysWith: { first, _ in first })
             }
         store.remember(connected)
+        let latestAliases = store.deviceAliases
+        if latestAliases != deviceAliases {
+            deviceAliases = latestAliases
+        }
         // Read before the lists are split, because splitting keeps whatever is
         // playing visible even when it is hidden.
         currentInputID = audio.defaultDevice(.input)

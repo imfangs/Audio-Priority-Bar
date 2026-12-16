@@ -82,10 +82,11 @@ struct PanelView: View {
                 .keyboardHighlight(model.keyboardItem == .automatic)
                 .help("Use device priorities as availability changes")
                 if let takeover = model.takeoverDevice {
+                    let takeoverName = model.displayName(for: takeover)
                     HStack(spacing: 6) {
                         Text(takeover.role == .input
-                            ? "\(takeover.name) keeps taking the microphone, trying again shortly"
-                            : "macOS keeps switching to \(takeover.name)")
+                            ? "\(takeoverName) keeps taking the microphone, trying again shortly"
+                            : "macOS keeps switching to \(takeoverName)")
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                         if takeover.isBluetooth {
@@ -112,7 +113,7 @@ struct PanelView: View {
             VStack(spacing: 8) {
                 LevelControl(
                     name: "Output",
-                    deviceName: model.currentOutputDevice?.name,
+                    deviceName: model.currentOutputDevice.map(model.displayName(for:)),
                     icon: model.isActiveOutputMuted ? "speaker.slash.fill" : outputIcon,
                     toggledIcon: model.isActiveOutputMuted ? outputIcon : "speaker.slash.fill",
                     isMuted: model.isActiveOutputMuted,
@@ -127,7 +128,7 @@ struct PanelView: View {
                 if model.currentInputID != nil {
                     LevelControl(
                         name: "Microphone",
-                        deviceName: model.currentInputDevice?.name,
+                        deviceName: model.currentInputDevice.map(model.displayName(for:)),
                         icon: model.isMicrophoneMuted ? "mic.slash.fill" : "mic.fill",
                         toggledIcon: model.isMicrophoneMuted ? "mic.fill" : "mic.slash.fill",
                         isMuted: model.isMicrophoneMuted,

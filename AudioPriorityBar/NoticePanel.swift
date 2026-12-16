@@ -41,18 +41,20 @@ struct NoticeContent: Equatable {
     /// device rather than two separate changes.
     static func switched(
         to devices: [AudioDevice],
-        icon: (AudioDevice) -> String
+        icon: (AudioDevice) -> String,
+        name: (AudioDevice) -> String = \.name
     ) -> NoticeContent {
-        if devices.count == 2, devices[0].name == devices[1].name {
+        if devices.count == 2, name(devices[0]) == name(devices[1]) {
+            let label = name(devices[0])
             return NoticeContent(
-                lines: [Line(icon: icon(devices[0]), text: devices[0].name)],
-                announcement: "Output and microphone: \(devices[0].name)"
+                lines: [Line(icon: icon(devices[0]), text: label)],
+                announcement: "Output and microphone: \(label)"
             )
         }
         return NoticeContent(
-            lines: devices.map { Line(icon: icon($0), text: $0.name) },
+            lines: devices.map { Line(icon: icon($0), text: name($0)) },
             announcement: devices.map {
-                "\($0.role == .input ? "Microphone" : "Output"): \($0.name)"
+                "\($0.role == .input ? "Microphone" : "Output"): \(name($0))"
             }.joined(separator: ", ")
         )
     }
@@ -62,13 +64,14 @@ struct NoticeContent: Equatable {
     static func applied(
         profile: String,
         devices: [AudioDevice],
-        icon: (AudioDevice) -> String
+        icon: (AudioDevice) -> String,
+        name: (AudioDevice) -> String = \.name
     ) -> NoticeContent {
         let profileLine = Line(icon: "rectangle.stack", text: profile)
         guard !devices.isEmpty else {
             return NoticeContent(lines: [profileLine], announcement: "Profile: \(profile)")
         }
-        let switched = switched(to: devices, icon: icon)
+        let switched = switched(to: devices, icon: icon, name: name)
         return NoticeContent(
             lines: [profileLine] + switched.lines,
             announcement: "Profile: \(profile), \(switched.announcement)"
@@ -363,10 +366,16 @@ private struct HoverPreviewView: View {
                 .foregroundStyle(isMuted ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 .frame(width: 20)
             VStack(alignment: .leading, spacing: 4) {
-                Text(device?.name ?? placeholder)
+                Text(device.map(model.displayName(for:)) ?? placeholder)
                     .font(.system(size: 13))
                     .foregroundStyle(device == nil ? .secondary : .primary)
                     .lineLimit(1)
+                if let device, model.alias(for: device) != nil {
+                    Text(device.name)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if device != nil, showsLevel {
                     LevelBar(level: level, isMuted: isMuted)
                 }

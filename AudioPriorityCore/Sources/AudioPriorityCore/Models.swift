@@ -16,6 +16,69 @@ public enum MenuBarDevices: String, CaseIterable, Sendable {
     /// The microphone, then the output.
     case both
     case bothLabeled
+    /// The microphone and output, each shown with a compact display name.
+    case bothNamed
+}
+
+/// Formatting helpers for user-assigned device aliases and compact menu bar
+/// labels.
+public enum DeviceDisplayName {
+    /// Trims leading/trailing whitespace and collapses empty input to `nil`.
+    public static func normalizeAlias(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    /// Fits a device name into the menu bar without letting long hardware names
+    /// crowd out neighboring menu extras. CJK and emoji scalars count as 2
+    /// width units; ASCII counts as 1.
+    public static func menuBarShortName(
+        for name: String,
+        hasCustomAlias: Bool,
+        maxWidthUnits: Int? = nil
+    ) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return "" }
+        let limit = max(2, maxWidthUnits ?? (hasCustomAlias ? 12 : 10))
+        if displayWidth(of: trimmed) <= limit {
+            return trimmed
+        }
+        var result = ""
+        var used = 0
+        // Reserve 1 unit for the trailing ellipsis.
+        let budget = max(1, limit - 1)
+        for character in trimmed {
+            let width = displayWidth(of: character)
+            if used + width > budget { break }
+            result.append(character)
+            used += width
+        }
+        let cleaned = result.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (cleaned.isEmpty ? String(trimmed.prefix(1)) : cleaned) + "…"
+    }
+
+    private static func displayWidth(of string: String) -> Int {
+        string.reduce(0) { $0 + displayWidth(of: $1) }
+    }
+
+    private static func displayWidth(of character: Character) -> Int {
+        for scalar in character.unicodeScalars {
+            let v = scalar.value
+            if (0x1100...0x115F).contains(v)
+                || (0x2E80...0xA4CF).contains(v)
+                || (0xAC00...0xD7A3).contains(v)
+                || (0xF900...0xFAFF).contains(v)
+                || (0xFE10...0xFE6F).contains(v)
+                || (0xFF00...0xFF60).contains(v)
+                || (0xFFE0...0xFFE6).contains(v)
+                || (0x1F300...0x1FAFF).contains(v)
+                || (0x20000...0x3FFFD).contains(v) {
+                return 2
+            }
+        }
+        return 1
+    }
 }
 
 public enum LinkState: Equatable, Sendable {

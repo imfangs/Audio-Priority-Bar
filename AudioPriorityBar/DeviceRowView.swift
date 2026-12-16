@@ -45,6 +45,12 @@ struct DeviceRow: View {
     @FocusState private var isOverrideFocused: Bool
     @FocusState private var isActionsFocused: Bool
 
+    private var displayName: String { model.displayName(for: device) }
+    private var hasCustomAlias: Bool { model.alias(for: device) != nil }
+    private var nameHelpText: String {
+        let base = hasCustomAlias ? "\(displayName) (\(device.name))" : device.name
+        return isNeverUse ? "\(base) · Never auto-select" : base
+    }
     private var linkState: LinkState? { model.linkState(for: device) }
     private var isUnavailable: Bool { linkState == .down }
     private var isHidden: Bool { model.isHidden(device) }
@@ -81,7 +87,7 @@ struct DeviceRow: View {
                 ? "Select only this microphone, not its output"
                 : "Select only this output, not its microphone"
         }
-        return "Use \(device.name) for input and output"
+        return "Use \(displayName) for input and output"
     }
 
     /// Whether this row should show a highlight because the selection
@@ -209,10 +215,10 @@ struct DeviceRow: View {
                         in: Circle()
                     )
                     .accessibilityHidden(true)
-                Text(device.name)
+                Text(displayName)
                     .lineLimit(1)
                     .strikethrough(isNeverUse, color: .secondary)
-                    .help(isNeverUse ? "\(device.name) · Never auto-select" : device.name)
+                    .help(nameHelpText)
                     .foregroundStyle(nameColor)
                     .layoutPriority(1)
                 if !statuses.isEmpty {
@@ -289,7 +295,7 @@ struct DeviceRow: View {
             if !device.isTransientAirPlay { openActionsMenu() }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(device.name)
+        .accessibilityLabel(displayName)
         .accessibilityValue(accessibilityValue)
         .accessibilityHint(accessibilityHint)
         .accessibilityAction { activate() }
@@ -330,11 +336,43 @@ struct DeviceRow: View {
 
     /// An AppKit sheet on the panel: SwiftUI's dialog takes key status from
     /// the panel before attaching to it, so the panel closes and takes the
+    /// dialog with it. Return saves and Escape cancels.
+    private func promptRename() {
+        guard let window = NSApp.keyWindow else { return }
+        let alert = NSAlert()
+        alert.messageText = "Rename Device"
+        alert.informativeText = "Original name: \(device.name)\nLeave blank to restore the original name."
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        field.placeholderString = device.name
+        field.stringValue = model.alias(for: device) ?? device.name
+        alert.accessoryView = field
+        alert.addButton(withTitle: "Save")
+        alert.addButton(withTitle: "Cancel")
+        if hasCustomAlias {
+            alert.addButton(withTitle: "Reset")
+        }
+        alert.window.initialFirstResponder = field
+        alert.beginSheetModal(for: window) { [model, device] response in
+            if response == .alertFirstButtonReturn {
+                let entered = DeviceDisplayName.normalizeAlias(field.stringValue)
+                let newAlias = (entered == device.name) ? nil : entered
+                model.setAlias(newAlias, for: device)
+            } else if response == .alertThirdButtonReturn {
+                model.setAlias(nil, for: device)
+            }
+        }
+        DispatchQueue.main.async {
+            field.selectText(nil)
+        }
+    }
+
+    /// An AppKit sheet on the panel: SwiftUI's dialog takes key status from
+    /// the panel before attaching to it, so the panel closes and takes the
     /// dialog with it. Return forgets and Escape cancels.
     private func confirmForget() {
         guard let window = NSApp.keyWindow else { return }
         let alert = NSAlert()
-        alert.messageText = "Forget \(device.name)?"
+        alert.messageText = "Forget \(displayName)?"
         alert.informativeText = "Its saved priority, category, and visibility will be removed."
         alert.addButton(withTitle: "Forget Device")
         alert.addButton(withTitle: "Cancel")
@@ -500,8 +538,8 @@ struct DeviceRow: View {
         }
         .onHover { isHoveringBluetoothPill = $0 }
         .buttonStyle(.plain)
-        .help("\(title) \(device.name) over Bluetooth")
-        .accessibilityLabel("\(title) \(device.name)")
+        .help("\(title) \(displayName) over Bluetooth")
+        .accessibilityLabel("\(title) \(displayName)")
         .focused($isOverrideFocused)
     }
 
@@ -684,7 +722,7 @@ struct DeviceRow: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .frame(width: 28)
-        .accessibilityLabel("Actions for \(device.name)")
+        .accessibilityLabel("Actions for \(displayName)")
         .focused($isActionsFocused)
     }
 
@@ -720,6 +758,18 @@ struct DeviceRow: View {
             .disabled(model.isConnecting(device))
             Divider()
         }
+
+        Button(action: promptRename) {
+            Label("Rename…", systemImage: "pencil")
+        }
+        if hasCustomAlias {
+            Button {
+                model.setAlias(nil, for: device)
+            } label: {
+                Label("Reset Name", systemImage: "arrow.uturn.backward")
+            }
+        }
+        Divider()
 
         Button {
             move(index - 1)

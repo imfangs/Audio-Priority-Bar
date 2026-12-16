@@ -464,14 +464,75 @@ func keepsDebugLogIsOffUntilTurnedOn() throws {
 }
 
 @Test
-func menuBarShowsOnlyTheOutputUntilChanged() throws {
+func menuBarShowsNamedDevicesUntilChanged() throws {
     try withDefaults { defaults in
-        #expect(PriorityStore(defaults: defaults).menuBarDevices == .outputOnly)
+        #expect(PriorityStore(defaults: defaults).menuBarDevices == .bothNamed)
         PriorityStore(defaults: defaults).menuBarDevices = .bothLabeled
         #expect(PriorityStore(defaults: defaults).menuBarDevices == .bothLabeled)
-        defaults.set("unknown", forKey: "menuBarDevices")
+        PriorityStore(defaults: defaults).menuBarDevices = .outputOnly
         #expect(PriorityStore(defaults: defaults).menuBarDevices == .outputOnly)
+        defaults.set("unknown", forKey: "menuBarDevices")
+        #expect(PriorityStore(defaults: defaults).menuBarDevices == .bothNamed)
     }
+}
+
+@Test
+func deviceAliasesPersistNormalizeAndClear() throws {
+    try withDefaults { defaults in
+        let store = PriorityStore(defaults: defaults)
+        let mic = AudioDevice(platformID: 1, uid: "dji-rx", name: "Wireless Mic Rx", role: .input)
+        #expect(store.alias(for: mic) == nil)
+        #expect(store.displayName(for: mic) == "Wireless Mic Rx")
+
+        store.setAlias("  大疆麦 \n", for: mic)
+        #expect(store.alias(for: mic) == "大疆麦")
+        #expect(store.displayName(for: mic) == "大疆麦")
+        #expect(store.menuBarShortName(for: mic) == "大疆麦")
+
+        store.setAlias("   ", for: mic)
+        #expect(store.alias(for: mic) == nil)
+        #expect(store.displayName(for: mic) == "Wireless Mic Rx")
+    }
+}
+
+@Test
+func deviceAliasesSurviveUSBPortChangeAndClearOnForget() throws {
+    try withDefaults { defaults in
+        let store = PriorityStore(defaults: defaults)
+        var oldPort = AudioDevice(
+            platformID: 1,
+            uid: "AppleUSBAudioEngine:DJI:Wireless Mic Rx:14200000:1",
+            name: "Wireless Mic Rx",
+            role: .input
+        )
+        oldPort.usesUSBLocation = true
+        store.remember([oldPort])
+        store.setAlias("大疆麦", for: oldPort)
+
+        var newPort = AudioDevice(
+            platformID: 2,
+            uid: "AppleUSBAudioEngine:DJI:Wireless Mic Rx:14300000:1",
+            name: "Wireless Mic Rx",
+            role: .input
+        )
+        newPort.usesUSBLocation = true
+        store.remember([newPort])
+
+        #expect(store.alias(for: newPort) == "大疆麦")
+        #expect(store.alias(for: oldPort) == nil)
+
+        store.forget(uid: newPort.uid, role: .input)
+        #expect(store.alias(for: newPort) == nil)
+    }
+}
+
+@Test
+func menuBarShortNameHandlesCJKAndLongHardwareNames() {
+    #expect(DeviceDisplayName.menuBarShortName(for: "大疆麦", hasCustomAlias: true) == "大疆麦")
+    #expect(DeviceDisplayName.menuBarShortName(for: "大疆无线麦克风", hasCustomAlias: true) == "大疆无线麦…")
+    #expect(DeviceDisplayName.menuBarShortName(for: "外置耳机", hasCustomAlias: false) == "外置耳机")
+    #expect(DeviceDisplayName.menuBarShortName(for: "Wireless Mic Rx", hasCustomAlias: false) == "Wireless…")
+    #expect(DeviceDisplayName.menuBarShortName(for: "Sony WH-1000XM5", hasCustomAlias: false) == "Sony WH-1…")
 }
 
 private func monitor(

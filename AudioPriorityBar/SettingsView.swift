@@ -93,6 +93,7 @@ struct SettingsView: View {
                 Text("Output only").tag(MenuBarDevices.outputOnly)
                 Text("Output and microphone").tag(MenuBarDevices.both)
                 Text("Output and microphone, labeled").tag(MenuBarDevices.bothLabeled)
+                Text("Output and microphone, named").tag(MenuBarDevices.bothNamed)
             }
 
             Toggle("Outline", isOn: Binding(

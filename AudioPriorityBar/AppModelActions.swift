@@ -97,6 +97,28 @@ extension AppModel {
         store.menuBarDevices = devices
     }
 
+    func alias(for device: AudioDevice) -> String? {
+        DeviceDisplayName.normalizeAlias(deviceAliases[device.uid])
+    }
+
+    func displayName(for device: AudioDevice) -> String {
+        alias(for: device) ?? device.name
+    }
+
+    func menuBarShortName(for device: AudioDevice) -> String {
+        if let custom = alias(for: device) {
+            return DeviceDisplayName.menuBarShortName(for: custom, hasCustomAlias: true)
+        }
+        return DeviceDisplayName.menuBarShortName(for: device.name, hasCustomAlias: false)
+    }
+
+    func setAlias(_ alias: String?, for device: AudioDevice) {
+        let normalized = DeviceDisplayName.normalizeAlias(alias)
+        DebugLog.shared.write("alias for \(device.logName) = \(normalized ?? "<cleared>")")
+        store.setAlias(normalized, for: device)
+        deviceAliases = store.deviceAliases
+    }
+
     func setShowsMenuBarVolume(_ enabled: Bool) {
         DebugLog.shared.write("setting showsMenuBarVolume = \(enabled)")
         showsMenuBarVolume = enabled
@@ -153,6 +175,7 @@ extension AppModel {
     var knownDeviceNames: [String] {
         (listedDevices + hiddenSpeakerDevices + hiddenHeadphoneDevices).map(\.name)
             + battery.report.pairedAudio.map(\.name)
+            + Array(deviceAliases.values)
     }
 
     private func diagnosticLines() -> [String] {
