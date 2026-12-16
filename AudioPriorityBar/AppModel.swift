@@ -26,6 +26,7 @@ struct LinkOperations {
     let isUsable: (AudioDevice) -> Bool
     let state: (AudioDevice) -> LinkState?
     var battery: (AudioDevice) -> Int? = { _ in nil }
+    var transmitterBattery: (AudioDevice) -> BatteryLevels? = { _ in nil }
     var headsetControls: (AudioDevice) -> JabraGNP.HeadsetControls? = { _ in nil }
     var setNoiseMode: (JabraGNP.NoiseMode, AudioDevice) -> Void = { _, _ in }
     var setSidetone: (Bool, AudioDevice) -> Void = { _, _ in }
@@ -855,7 +856,15 @@ final class AppModel {
         }
         DebugLog.shared.write("keeping the \(role.rawValue) pick \(logName(uid, role)) until it leaves or a newer device outranks it")
         keptPicks[role] = uid
-        connectedAtPick[role] = role == .input ? connectedInputUIDs : connectedOutputUIDs
+        connectedAtPick[role] = usableUIDs(for: role)
+    }
+
+    /// Connected UIDs whose hardware link is not confirmed down, so turning a
+    /// wireless dongle's headset/mic off and back on behaves like unplugging
+    /// and replugging it for manual picks.
+    private func usableUIDs(for role: DeviceRole) -> Set<String> {
+        let devices = role == .input ? connectedInputs : allOutputs.filter(\.isConnected)
+        return Set(devices.filter(link.isUsable).map(\.uid))
     }
 
     func clearPick(for role: DeviceRole, reason: String) {
@@ -879,7 +888,7 @@ final class AppModel {
     private func endOvertakenPicks() {
         guard !keptPicks.isEmpty else { return }
         for role in DeviceRole.allCases {
-            let connected = role == .input ? connectedInputUIDs : connectedOutputUIDs
+            let connected = usableUIDs(for: role)
             if let uid = keptPicks[role], !connected.contains(uid) {
                 DebugLog.shared.write("the \(role.rawValue) pick \(logName(uid, role)) ended: it left")
                 keptPicks[role] = nil
@@ -1170,6 +1179,7 @@ final class AppModel {
         _ = linkRevision
         if let levels = battery.levels(for: device) { return levels }
         guard device.isConnected else { return nil }
+        if let levels = link.transmitterBattery(device) { return levels }
         return link.battery(device).map { BatteryLevels(headset: $0) }
     }
 

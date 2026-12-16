@@ -1493,3 +1493,68 @@ func panelKeysStepThroughProfilesAndMicrophoneOrders() throws {
     model.use(.microphoneOrder)
     #expect(model.microphoneOrderCategory == .speaker)
 }
+
+@Test
+@MainActor
+func djiTransmitterOffFallsBackAndReturnsWhenSwitchedBackOn() {
+    let defaults = isolatedDefaults()
+    let store = PriorityStore(defaults: defaults)
+    let speaker = output(1, "builtin-speaker", "MacBook Pro Speakers")
+    let djiMic = input(
+        2,
+        "AppleUSBAudioEngine:DJI Technology Co., Ltd.:Wireless Mic Rx:XSP12345678B:3",
+        "Wireless Mic Rx"
+    )
+    let builtInMic = input(3, "BuiltInMicrophoneDevice", "MacBook Pro Microphone")
+    store.savePriorities([djiMic, builtInMic], role: .input)
+
+    let audio = FakeAudio()
+    audio.catalog = [speaker, djiMic, builtInMic]
+    audio.defaults[.input] = djiMic.platformID
+    audio.defaults[.output] = speaker.platformID
+
+    var djiStatus = DJITransmitterStatus(isLinked: true, isCharging: false, gauge: 2)
+    let model = AppModel(
+        store: store,
+        audio: audio.operations,
+        link: LinkOperations(
+            isUsable: { device in
+                guard DJIMicDetection.isDJIWirelessMicReceiver(device) else { return true }
+                return djiStatus.isLinked
+            },
+            state: { device in
+                guard DJIMicDetection.isDJIWirelessMicReceiver(device) else { return nil }
+                return djiStatus.isLinked ? .up : .down
+            },
+            transmitterBattery: { device in
+                guard DJIMicDetection.isDJIWirelessMicReceiver(device),
+                      djiStatus.isLinked,
+                      let pct = djiStatus.estimatedPercent else { return nil }
+                return BatteryLevels(
+                    microphone: pct,
+                    isMicrophoneCharging: djiStatus.isCharging,
+                    isMicrophoneLow: djiStatus.isLow
+                )
+            }
+        )
+    )
+    model.start()
+
+    #expect(model.currentInputID == djiMic.platformID)
+    #expect(model.batteryLevels(for: djiMic)?.badges.first?.text == "85%")
+
+    // Transmitter switched off while USB receiver stays plugged in: falls back to built-in mic.
+    djiStatus = DJITransmitterStatus(isLinked: false)
+    model.handleLinkChanged()
+    #expect(model.currentInputID == builtInMic.platformID)
+    #expect(model.linkState(for: djiMic) == .down)
+    #expect(model.batteryLevels(for: djiMic) == nil)
+
+    // Transmitter switched back on: returns to DJI mic with updated low-battery badge.
+    djiStatus = DJITransmitterStatus(isLinked: true, isCharging: false, gauge: 6)
+    model.handleLinkChanged()
+    #expect(model.currentInputID == djiMic.platformID)
+    #expect(model.linkState(for: djiMic) == .up)
+    #expect(model.batteryLevels(for: djiMic)?.badges.first?.text == "Low")
+    #expect(model.batteryLevels(for: djiMic)?.badges.first?.isLow == true)
+}

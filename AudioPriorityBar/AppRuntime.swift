@@ -59,12 +59,15 @@ final class AppRuntime {
     let updates: UpdateChecker
     private let audioObserver: CoreAudioObserver
     private let jabra: JabraHIDMonitor
+    private let dji: DJIMicMonitor
 
     init() {
         let audioObserver = CoreAudioObserver()
         let jabra = JabraHIDMonitor()
+        let dji = DJIMicMonitor()
         self.audioObserver = audioObserver
         self.jabra = jabra
+        self.dji = dji
         model = AppModel(
             store: PriorityStore(),
             audio: AudioOperations(
@@ -82,9 +85,10 @@ final class AppRuntime {
                 appRecording: CoreAudioProperties.appRecording
             ),
             link: LinkOperations(
-                isUsable: { $0.isConnected && jabra.isUsable($0) },
-                state: { jabra.monitoredState(for: $0) },
+                isUsable: { $0.isConnected && jabra.isUsable($0) && dji.isUsable($0) },
+                state: { jabra.monitoredState(for: $0) ?? dji.monitoredState(for: $0) },
                 battery: { jabra.batteryLevel(for: $0) },
+                transmitterBattery: { dji.batteryLevels(for: $0) },
                 headsetControls: { jabra.headsetControls(for: $0) },
                 setNoiseMode: { jabra.setNoiseMode($0, for: $1) },
                 setSidetone: { jabra.setSidetone($0, for: $1) },
@@ -101,7 +105,8 @@ final class AppRuntime {
             model.map { !$0.isMicrophoneMuted && !$0.isInputRecording } ?? true
         })
 
-        audioObserver.onDevicesChanged = { [weak model] in
+        audioObserver.onDevicesChanged = { [weak model, weak dji] in
+            dji?.updateWanted(for: CoreAudioProperties.devices())
             model?.handleDevicesChanged()
         }
         audioObserver.onDefaultChanged = { [weak model] role in
@@ -115,6 +120,9 @@ final class AppRuntime {
         }
         jabra.onHeadsetChange = { [weak model] in
             model?.handleHeadsetChanged()
+        }
+        dji.onStatusChange = { [weak model] in
+            model?.handleLinkChanged()
         }
 
         // Turned on before Settings and the menu bar item exist, so their
@@ -131,6 +139,7 @@ final class AppRuntime {
     func start() -> Bool {
         observeSystem()
         jabra.start()
+        dji.updateWanted(for: CoreAudioProperties.devices())
         let isListening = audioObserver.startListening()
         if !isListening { DebugLog.shared.write("CoreAudio listeners failed to start") }
         model.start()
@@ -148,6 +157,7 @@ final class AppRuntime {
         model.releaseAutomaticBusylights()
         // Producers first: once they are down, no callback, timeout or debounce
         // can reach the model and restart work it just tore down.
+        dji.stop()
         jabra.stop()
         audioObserver.stopListening()
         model.stop()
@@ -175,6 +185,9 @@ final class AppRuntime {
                 MainActor.assumeIsolated {
                     DebugLog.shared.write(message)
                     self?.logPermissionChanges()
+                    if name == NSWorkspace.didWakeNotification {
+                        self?.dji.updateWanted(for: CoreAudioProperties.devices())
+                    }
                 }
             }
         }

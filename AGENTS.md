@@ -30,16 +30,16 @@
 1. **自定义设备别名（已完成）**：按设备 UID 持久化别名（自动修剪空白、支持 USB 换口随迁、`Forget Device` 自动清理）；设备列表 `⋯` / 右键菜单提供 `Rename…` 与 `Reset Name`，面板列表、音量标题、悬浮预览、切换提示条统一生效，悬浮与 tooltip 保留原硬件名。
 2. **菜单栏常驻短名模式（已完成）**：在 `MenuBarDevices` 中新增 `.bothNamed`（默认开启），菜单栏常驻显示「输入图标+短名 · 输出图标+短名」（按中英半角宽度智能截断，保持静音红麦两层对齐）；右键菜单新增 `Show Device Names` 快速切换，设置 → Menu Bar 可实时预览。
 3. **首启保护（已完成）**：首次启动尚无已保存优先级时，自动把当前系统默认输入/输出排到第 1 位，避免刚打开就被 CoreAudio 枚举顺序（如 iPhone 互通麦）抢走当前设备。
-4. **大疆接收器状态感知（待定）**：只读探测 `Wireless Mic Rx` 发射器在线状态与电量，关麦自动退回备用麦、开麦自动切回。
+4. **大疆接收器状态感知（已完成）**：在 `AudioPriorityCore/DJIMicFeed.swift` 实现 DUML `0x5B/0x03` 只读帧解析（CRC-8/CRC-16、双发射器低电优先、7 格电量映射与低电阈值），在 `AudioPriorityBar/DJIMicMonitor.swift` 通过非抢占 `IOUSBHostInterface`（VID `0x2CA3` / PID `0x4011` / Interface 6 / Pipe `0x86`）只读监听，接入 `LinkOperations`：发射器关机 3 秒防抖后（启动即关机则立即生效）标灰显示 `Mic off` 并自动退回下一顺位麦克风，开机后自动切回并展示电量/充电状态；协议异常或 3 秒无帧时自动 fail-open，绝不阻断录音。
 5. **中文界面本地化（待定）**：菜单、面板和设置页中文化（可选）。
 
-## 当前状态（2026-12-14）
+## 当前状态（2026-12-16）
 
 - **已完成并验证**：
   - 克隆上游 `2d1cb48`（v2.13.3）至 `side/audio-priority-bar`，切出 `feat/personal-fork` 分支。
-  - 实现自定义设备别名、菜单栏 `.bothNamed` 短名模式与首次启动当前设备保序修复。
-  - 单元测试全部通过：`AudioPriorityCoreTests` **153/153** + `AudioPriorityBarTests` **214/214**（共 367 项）。
-  - `./build.sh --dev` 编译与签名校验通过，已在真机启动运行 `dist/AudioPriorityBar-dev.app` 并回读确认系统输入保持在 `Wireless Mic Rx`、输出保持在 `外置耳机`。
+  - 实现自定义设备别名、菜单栏 `.bothNamed` 短名模式、首次启动当前设备保序修复，以及大疆 DJI Mic Mini 接收器（`Wireless Mic Rx`）只读 USB 开关与电量感知。
+  - 单元测试全部通过：`AudioPriorityCoreTests` **158/158** + `AudioPriorityBarTests` **215/215**（共 373 项）。
+  - 真机实测：在 DJI Mic Mini 接收器已插着且发射器关机（实测抓包 `linkMask = 0`）状态下，`./build.sh --dev` 编译签名并启动 `dist/AudioPriorityBar-dev.app`（PID `98833`），成功跳过排第 1 的 `Wireless Mic Rx` 并自动切至第 2 顺位 `MacBook Pro麦克风`。
 - **尚未进行 / 待用户实测**：
-  - 菜单栏实际观感、右键 `Rename…` 改名流畅度与多副蓝牙耳机（索尼/豆包）实机切换体验待欧吉安亲自试用反馈。
-  - 尚未安装至 `/Applications` 或开启开机自启，尚未在 GitHub（`imfangs`）创建远端仓库。
+  - 发射器**开机→自动切回大疆麦+电量显示**与**开机后关机→3 秒防抖切回备用麦**的实机双向切换待欧吉安手头开一下发射器亲自验证。
+  - 尚未打包正式 Release 安装至 `/Applications` 或开启开机自启，尚未在 GitHub（`imfangs`）创建远端仓库。

@@ -129,7 +129,9 @@ struct DeviceRow: View {
         if linkState == .down {
             result.append(Status(
                 icon: "antenna.radiowaves.left.and.right.slash",
-                text: "Headset off",
+                text: device.role == .input && DJIMicDetection.isDJIWirelessMicReceiver(device)
+                    ? "Mic off"
+                    : "Headset off",
                 tint: .orange
             ))
         } else if linkState == .unknown {

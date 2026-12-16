@@ -23,7 +23,9 @@
 		A10000000000000000000010 /* CoreAudioObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000012 /* CoreAudioObserver.swift */; };
 		A10000000000000000000011 /* CoreAudioLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* CoreAudioLifecycleTests.swift */; };
 		A10000000000000000000012 /* JabraHIDMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* JabraHIDMonitor.swift */; };
+		A10000000000000000000034 /* DJIMicMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000034 /* DJIMicMonitor.swift */; };
 		A10000000000000000000013 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* IOKit.framework */; };
+		A10000000000000000000035 /* IOUSBHost.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000035 /* IOUSBHost.framework */; };
 		A10000000000000000000014 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* AppModel.swift */; };
 		A10000000000000000000015 /* AppModelActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000017 /* AppModelActions.swift */; };
 		A10000000000000000000016 /* AppRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000018 /* AppRuntime.swift */; };
@@ -69,7 +71,9 @@
 		B10000000000000000000012 /* CoreAudioObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioObserver.swift; sourceTree = "<group>"; };
 		B10000000000000000000013 /* CoreAudioLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioLifecycleTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* JabraHIDMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JabraHIDMonitor.swift; sourceTree = "<group>"; };
+		B10000000000000000000034 /* DJIMicMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DJIMicMonitor.swift; sourceTree = "<group>"; };
 		B10000000000000000000015 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
+		B10000000000000000000035 /* IOUSBHost.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOUSBHost.framework; path = System/Library/Frameworks/IOUSBHost.framework; sourceTree = SDKROOT; };
 		B10000000000000000000016 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		B10000000000000000000017 /* AppModelActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModelActions.swift; sourceTree = "<group>"; };
 		B10000000000000000000018 /* AppRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRuntime.swift; sourceTree = "<group>"; };
@@ -95,6 +99,7 @@
 			files = (
 				A10000000000000000000005 /* CoreAudio.framework in Frameworks */,
 				A10000000000000000000013 /* IOKit.framework in Frameworks */,
+				A10000000000000000000035 /* IOUSBHost.framework in Frameworks */,
 				A10000000000000000000006 /* AudioPriorityCore in Frameworks */,
 				A10000000000000000000031 /* Sparkle in Frameworks */,
 				A10000000000000000000032 /* KeyboardShortcuts in Frameworks */,
@@ -133,6 +138,7 @@
 				B10000000000000000000011 /* CoreAudioProperties.swift */,
 				B10000000000000000000012 /* CoreAudioObserver.swift */,
 				B10000000000000000000014 /* JabraHIDMonitor.swift */,
+				B10000000000000000000034 /* DJIMicMonitor.swift */,
 				B10000000000000000000016 /* AppModel.swift */,
 				B10000000000000000000017 /* AppModelActions.swift */,
 				B10000000000000000000018 /* AppRuntime.swift */,
@@ -178,6 +184,7 @@
 			children = (
 				B10000000000000000000009 /* CoreAudio.framework */,
 				B10000000000000000000015 /* IOKit.framework */,
+				B10000000000000000000035 /* IOUSBHost.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -292,6 +299,7 @@
 				A10000000000000000000009 /* CoreAudioProperties.swift in Sources */,
 				A10000000000000000000010 /* CoreAudioObserver.swift in Sources */,
 				A10000000000000000000012 /* JabraHIDMonitor.swift in Sources */,
+				A10000000000000000000034 /* DJIMicMonitor.swift in Sources */,
 				A10000000000000000000014 /* AppModel.swift in Sources */,
 				A10000000000000000000015 /* AppModelActions.swift in Sources */,
 				A10000000000000000000016 /* AppRuntime.swift in Sources */,

@@ -11,23 +11,33 @@ public struct BatteryLevels: Equatable, Sendable {
     public var main: Int?
     /// A headset other than AirPods, such as a Jabra behind its Link dongle.
     public var headset: Int?
+    /// A wireless microphone transmitter behind a USB receiver, such as a DJI Mic Mini.
+    public var microphone: Int?
+    public var isMicrophoneCharging: Bool
+    public var isMicrophoneLow: Bool
 
     public init(
         left: Int? = nil,
         right: Int? = nil,
         case: Int? = nil,
         main: Int? = nil,
-        headset: Int? = nil
+        headset: Int? = nil,
+        microphone: Int? = nil,
+        isMicrophoneCharging: Bool = false,
+        isMicrophoneLow: Bool = false
     ) {
         self.left = left
         self.right = right
         self.case = `case`
         self.main = main
         self.headset = headset
+        self.microphone = microphone
+        self.isMicrophoneCharging = isMicrophoneCharging
+        self.isMicrophoneLow = isMicrophoneLow
     }
 
     public var isEmpty: Bool {
-        left == nil && right == nil && `case` == nil && main == nil && headset == nil
+        left == nil && right == nil && `case` == nil && main == nil && headset == nil && microphone == nil
     }
 }
 
@@ -42,11 +52,11 @@ public struct BatteryBadge: Equatable, Sendable {
     public let spokenText: String
     public let isLow: Bool
 
-    init(icon: String, text: String, spokenText: String, level: Int) {
+    init(icon: String, text: String, spokenText: String, level: Int, isLowOverride: Bool? = nil) {
         self.icon = icon
         self.text = text
         self.spokenText = spokenText
-        isLow = level <= Self.lowLevel
+        isLow = isLowOverride ?? (level <= Self.lowLevel)
     }
 }
 
@@ -64,6 +74,28 @@ extension BatteryLevels {
         if let headset {
             result.append(BatteryBadge(
                 icon: "headphones", text: "\(headset)%", spokenText: "Battery \(headset)%", level: headset
+            ))
+        }
+        if let microphone {
+            let icon: String
+            if isMicrophoneCharging {
+                icon = "battery.100percent.bolt"
+            } else {
+                icon = switch microphone {
+                case 85...: "battery.100percent"
+                case 60..<85: "battery.75percent"
+                case 35..<60: "battery.50percent"
+                case 15..<35: "battery.25percent"
+                default: "battery.0percent"
+                }
+            }
+            let spoken = "Battery about \(microphone)%\(isMicrophoneCharging ? ", charging" : "")"
+            result.append(BatteryBadge(
+                icon: icon,
+                text: isMicrophoneLow ? "Low" : "\(microphone)%",
+                spokenText: spoken,
+                level: microphone,
+                isLowOverride: isMicrophoneLow || microphone <= BatteryBadge.lowLevel
             ))
         }
         let sides = [("L", "Left", left), ("R", "Right", right)]
