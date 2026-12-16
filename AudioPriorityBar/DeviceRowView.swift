@@ -49,7 +49,7 @@ struct DeviceRow: View {
     private var hasCustomAlias: Bool { model.alias(for: device) != nil }
     private var nameHelpText: String {
         let base = hasCustomAlias ? "\(displayName) (\(device.name))" : device.name
-        return isNeverUse ? "\(base) · Never auto-select" : base
+        return isNeverUse ? "\(base) · \(L10n.tr("Never auto-select"))" : base
     }
     private var linkState: LinkState? { model.linkState(for: device) }
     private var isUnavailable: Bool { linkState == .down }
@@ -100,12 +100,12 @@ struct DeviceRow: View {
         if isSelected && isUnavailable {
             result.append(Status(
                 icon: "exclamationmark.circle",
-                text: "Current",
+                text: L10n.tr("Current"),
                 tint: .orange
             ))
         }
         if model.isConnecting(device) {
-            result.append(Status(icon: "dot.radiowaves.left.and.right", text: "Connecting…"))
+            result.append(Status(icon: "dot.radiowaves.left.and.right", text: L10n.tr("Connecting…")))
         } else if !device.isConnected {
             let seen = model.store.storedDevice(
                 uid: device.uid,
@@ -115,11 +115,11 @@ struct DeviceRow: View {
             // text keeps to when, which fits beside a long name.
             result.append(Status(
                 icon: "wifi.slash",
-                text: seen.map { "Last seen \($0)" } ?? "Disconnected",
+                text: seen.map { L10n.format("Last seen %@", $0) } ?? L10n.tr("Disconnected"),
                 spokenText: seen.map { "Disconnected, last seen \($0)" }
             ))
         } else if device.isBluetooth, !model.isInUse(device) {
-            result.append(Status(icon: "dot.radiowaves.left.and.right", text: "Connected"))
+            result.append(Status(icon: "dot.radiowaves.left.and.right", text: L10n.tr("Connected")))
         }
         // The antenna-slash glyph means a proven verdict, so it belongs to
         // `.down` alone: that state dims the row and blocks selection, while
@@ -130,28 +130,28 @@ struct DeviceRow: View {
             result.append(Status(
                 icon: "antenna.radiowaves.left.and.right.slash",
                 text: device.role == .input && DJIMicDetection.isDJIWirelessMicReceiver(device)
-                    ? "Mic off"
-                    : "Headset off",
+                    ? L10n.tr("Mic off")
+                    : L10n.tr("Headset off"),
                 tint: .orange
             ))
         } else if linkState == .unknown {
             result.append(Status(
                 icon: "questionmark.circle",
-                text: "Link unknown"
+                text: L10n.tr("Link unknown")
             ))
         } else if linkState == .monitoringUnavailable {
             result.append(Status(
                 icon: "questionmark.circle",
-                text: "Link status unavailable"
+                text: L10n.tr("Link status unavailable")
             ))
         }
         if isHidden {
-            result.append(Status(icon: "eye.slash", text: "Hidden"))
+            result.append(Status(icon: "eye.slash", text: L10n.tr("Hidden")))
         }
         if model.isMuted(device) {
             result.append(Status(
                 icon: device.role == .input ? "mic.slash" : "speaker.slash",
-                text: "Muted",
+                text: L10n.tr("Muted"),
                 tint: .red
             ))
         }
@@ -160,7 +160,7 @@ struct DeviceRow: View {
             if controls.isMicMuted {
                 result.append(Status(
                     icon: "mic.slash",
-                    text: "Muted",
+                    text: L10n.tr("Muted"),
                     tint: .red,
                     spokenText: controls.isCalling
                         ? "In call, microphone muted on the headset"
@@ -179,7 +179,7 @@ struct DeviceRow: View {
         (model.batteryLevels(for: device)?.badges ?? []).map {
             Status(
                 icon: $0.icon,
-                text: $0.text,
+                text: $0.text == "Low" ? L10n.tr("Low") : $0.text,
                 tint: $0.isLow ? .orange : .secondary,
                 spokenText: $0.spokenText
             )
@@ -342,16 +342,16 @@ struct DeviceRow: View {
     private func promptRename() {
         guard let window = NSApp.keyWindow else { return }
         let alert = NSAlert()
-        alert.messageText = "Rename Device"
-        alert.informativeText = "Original name: \(device.name)\nLeave blank to restore the original name."
+        alert.messageText = L10n.tr("Rename Device")
+        alert.informativeText = L10n.format("Original name: %@\nLeave blank to restore the original name.", device.name)
         let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
         field.placeholderString = device.name
         field.stringValue = model.alias(for: device) ?? device.name
         alert.accessoryView = field
-        alert.addButton(withTitle: "Save")
-        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: L10n.tr("Save"))
+        alert.addButton(withTitle: L10n.tr("Cancel"))
         if hasCustomAlias {
-            alert.addButton(withTitle: "Reset")
+            alert.addButton(withTitle: L10n.tr("Reset"))
         }
         alert.window.initialFirstResponder = field
         alert.beginSheetModal(for: window) { [model, device] response in
@@ -374,10 +374,10 @@ struct DeviceRow: View {
     private func confirmForget() {
         guard let window = NSApp.keyWindow else { return }
         let alert = NSAlert()
-        alert.messageText = "Forget \(displayName)?"
-        alert.informativeText = "Its saved priority, category, and visibility will be removed."
-        alert.addButton(withTitle: "Forget Device")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = L10n.format("Forget %@?", displayName)
+        alert.informativeText = L10n.tr("Its saved priority, category, and visibility will be removed.")
+        alert.addButton(withTitle: L10n.tr("Forget Device"))
+        alert.addButton(withTitle: L10n.tr("Cancel"))
         DebugLog.shared.write("clicked Forget on \(device.logName)")
         alert.beginSheetModal(for: window) { [model, device] response in
             if response == .alertFirstButtonReturn {
@@ -466,11 +466,11 @@ struct DeviceRow: View {
         if selectsHalvesTogether {
             guard !isSelected else { return nil }
             return device.role == .input
-                ? ("Mic only", "Use Microphone Only", { model.selectOnly(device) })
-                : ("Output only", "Use Output Only", { model.selectOnly(device) })
+                ? (L10n.tr("Mic only"), L10n.tr("Use Microphone Only"), { model.selectOnly(device) })
+                : (L10n.tr("Output only"), L10n.tr("Use Output Only"), { model.selectOnly(device) })
         }
         guard canSelectBothDevices else { return nil }
-        return ("Use both", "Use for Input and Output", { model.selectWithPairedDevice(device) })
+        return (L10n.tr("Use both"), L10n.tr("Use for Input and Output"), { model.selectWithPairedDevice(device) })
     }
 
     /// Drawn over the end of the row and room made for them only while they
@@ -509,10 +509,10 @@ struct DeviceRow: View {
     private var connectControl: some View {
         if model.canConnect(device) {
             if !model.isConnecting(device) {
-                bluetoothPill("Connect", tint: .accentColor) { model.connect(device) }
+                bluetoothPill(L10n.tr("Connect"), tint: .accentColor) { model.connect(device) }
             }
         } else if model.canDisconnect(device), !model.isInUse(device) {
-            bluetoothPill("Disconnect") { model.disconnect(device) }
+            bluetoothPill(L10n.tr("Disconnect")) { model.disconnect(device) }
         }
     }
 
@@ -745,7 +745,7 @@ struct DeviceRow: View {
             }
             if model.selectsPairedDevice, pairedDevice != nil {
                 Toggle(
-                    device.role == .output ? "Use Its Microphone Too" : "Use With Its Output",
+                    device.role == .output ? L10n.tr("Use Its Microphone Too") : L10n.tr("Use With Its Output"),
                     isOn: Binding(
                         get: { selectsHalvesTogether },
                         set: { model.setSelectsHalvesTogether(device, $0) }
@@ -796,8 +796,8 @@ struct DeviceRow: View {
             } label: {
                 Label(
                     category == .speaker
-                        ? "Move to Headphones"
-                        : "Move to Speakers",
+                        ? L10n.tr("Move to Headphones")
+                        : L10n.tr("Move to Speakers"),
                     systemImage: category == .speaker
                         ? "headphones"
                         : "speaker.wave.2.fill"
@@ -828,8 +828,8 @@ struct DeviceRow: View {
             } label: {
                 Label(
                     isNeverUse
-                        ? "Allow Auto-Selection"
-                        : "Never Auto-Select",
+                        ? L10n.tr("Allow Auto-Selection")
+                        : L10n.tr("Never Auto-Select"),
                     systemImage: isNeverUse ? "checkmark.circle" : "nosign"
                 )
             }
@@ -849,11 +849,13 @@ struct DeviceRow: View {
     }
 
     private var activationTitle: String {
-        let role = device.role == .input ? "Microphone" : "Output"
         if isSelected {
-            return isUnavailable ? "Current \(role), Unavailable" : "Current \(role)"
+            if device.role == .input {
+                return isUnavailable ? L10n.tr("Current Microphone, Unavailable") : L10n.tr("Current Microphone")
+            }
+            return isUnavailable ? L10n.tr("Current Output, Unavailable") : L10n.tr("Current Output")
         }
-        return device.role == .input ? "Use as Microphone" : "Use for Sound Output"
+        return device.role == .input ? L10n.tr("Use as Microphone") : L10n.tr("Use for Sound Output")
     }
 
     private var accessibilityValue: String {

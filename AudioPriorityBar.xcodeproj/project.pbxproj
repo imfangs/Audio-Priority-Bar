@@ -24,6 +24,8 @@
 		A10000000000000000000011 /* CoreAudioLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000013 /* CoreAudioLifecycleTests.swift */; };
 		A10000000000000000000012 /* JabraHIDMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000014 /* JabraHIDMonitor.swift */; };
 		A10000000000000000000034 /* DJIMicMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000034 /* DJIMicMonitor.swift */; };
+		A10000000000000000000036 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000036 /* Localization.swift */; };
+		A10000000000000000000037 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000037 /* Localizable.xcstrings */; };
 		A10000000000000000000013 /* IOKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000015 /* IOKit.framework */; };
 		A10000000000000000000035 /* IOUSBHost.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B10000000000000000000035 /* IOUSBHost.framework */; };
 		A10000000000000000000014 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000000000016 /* AppModel.swift */; };
@@ -72,6 +74,8 @@
 		B10000000000000000000013 /* CoreAudioLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreAudioLifecycleTests.swift; sourceTree = "<group>"; };
 		B10000000000000000000014 /* JabraHIDMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JabraHIDMonitor.swift; sourceTree = "<group>"; };
 		B10000000000000000000034 /* DJIMicMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DJIMicMonitor.swift; sourceTree = "<group>"; };
+		B10000000000000000000036 /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
+		B10000000000000000000037 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		B10000000000000000000015 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		B10000000000000000000035 /* IOUSBHost.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOUSBHost.framework; path = System/Library/Frameworks/IOUSBHost.framework; sourceTree = SDKROOT; };
 		B10000000000000000000016 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
@@ -139,6 +143,8 @@
 				B10000000000000000000012 /* CoreAudioObserver.swift */,
 				B10000000000000000000014 /* JabraHIDMonitor.swift */,
 				B10000000000000000000034 /* DJIMicMonitor.swift */,
+				B10000000000000000000036 /* Localization.swift */,
+				B10000000000000000000037 /* Localizable.xcstrings */,
 				B10000000000000000000016 /* AppModel.swift */,
 				B10000000000000000000017 /* AppModelActions.swift */,
 				B10000000000000000000018 /* AppRuntime.swift */,
@@ -256,6 +262,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				"zh-Hans",
 				Base,
 			);
 			mainGroup = D100000000000000000000001;
@@ -281,6 +288,7 @@
 			files = (
 				A10000000000000000000003 /* Assets.xcassets in Resources */,
 				A10000000000000000000004 /* LICENSE in Resources */,
+				A10000000000000000000037 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -300,6 +308,7 @@
 				A10000000000000000000010 /* CoreAudioObserver.swift in Sources */,
 				A10000000000000000000012 /* JabraHIDMonitor.swift in Sources */,
 				A10000000000000000000034 /* DJIMicMonitor.swift in Sources */,
+				A10000000000000000000036 /* Localization.swift in Sources */,
 				A10000000000000000000014 /* AppModel.swift in Sources */,
 				A10000000000000000000015 /* AppModelActions.swift in Sources */,
 				A10000000000000000000016 /* AppRuntime.swift in Sources */,

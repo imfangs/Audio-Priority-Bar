@@ -20,6 +20,21 @@ public enum MenuBarDevices: String, CaseIterable, Sendable {
     case bothNamed
 }
 
+/// Preferred UI language override. `.system` follows macOS language settings.
+public enum AppLanguage: String, CaseIterable, Sendable {
+    case system
+    case zhHans = "zh-Hans"
+    case en
+
+    public var locale: Locale {
+        switch self {
+        case .system: .autoupdatingCurrent
+        case .zhHans: Locale(identifier: "zh-Hans")
+        case .en: Locale(identifier: "en")
+        }
+    }
+}
+
 /// Formatting helpers for user-assigned device aliases and compact menu bar
 /// labels.
 public enum DeviceDisplayName {

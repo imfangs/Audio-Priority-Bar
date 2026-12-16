@@ -130,6 +130,16 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         action: nil,
         keyEquivalent: ""
     )
+    private let settingsItem = NSMenuItem(
+        title: "Settings…",
+        action: nil,
+        keyEquivalent: ","
+    )
+    private let quitItem = NSMenuItem(
+        title: "Quit Audio Priority Bar",
+        action: nil,
+        keyEquivalent: "q"
+    )
     /// Drawn into the button's template image rather than layered over it, so
     /// the system dims it on an inactive display and tints it when highlighted.
     /// While muted it is drawn by `muted(_:microphone:)` instead.
@@ -367,19 +377,13 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         updatesItem.action = #selector(handleUpdatesItem)
         menu.addItem(updatesItem)
         menu.addItem(.separator())
-        let settingsItem = menu.addItem(
-            withTitle: "Settings…",
-            action: #selector(showSettings),
-            keyEquivalent: ","
-        )
         settingsItem.target = self
+        settingsItem.action = #selector(showSettings)
+        menu.addItem(settingsItem)
         menu.addItem(.separator())
-        let quitItem = menu.addItem(
-            withTitle: "Quit Audio Priority Bar",
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        )
         quitItem.target = NSApp
+        quitItem.action = #selector(NSApplication.terminate(_:))
+        menu.addItem(quitItem)
     }
 
     private func observeStatus() {
@@ -388,6 +392,7 @@ final class StatusItemController: NSObject, NSWindowDelegate {
             _ = model.outlinesMenuBarIcon
             _ = model.redIconWhenManual
             _ = model.menuBarDevices
+            _ = model.appLanguage
             _ = model.deviceAliases
             _ = model.currentInputDevice
             _ = model.currentOutputDevice
@@ -542,12 +547,16 @@ final class StatusItemController: NSObject, NSWindowDelegate {
         hidePanel()
         // The items are read fresh here rather than kept in sync continuously,
         // since they are only ever visible for the moment the menu is open.
+        updatesItem.title = L10n.tr("Check for Updates…")
         updatesItem.isEnabled = updates.isAvailable
         muteItem.title = model.isMicrophoneMuted
-            ? "Unmute Microphone"
-            : "Mute Microphone"
+            ? L10n.tr("Unmute Microphone")
+            : L10n.tr("Mute Microphone")
         muteItem.isEnabled = model.isMicrophoneMutable
+        showNamesItem.title = L10n.tr("Show Device Names")
         showNamesItem.state = model.menuBarDevices == .bothNamed ? .on : .off
+        settingsItem.title = L10n.tr("Settings…")
+        quitItem.title = L10n.tr("Quit Audio Priority Bar")
         statusItem.menu = menu
         statusItem.button?.performClick(nil)
         statusItem.menu = nil
@@ -927,6 +936,7 @@ struct StatusLabel: View {
         }
         .padding(.horizontal, 1)
         .accessibilityHidden(true)
+        .environment(\.locale, model.appLanguage.locale)
     }
 
     /// Room inside the outline or the red background, kept while switching is

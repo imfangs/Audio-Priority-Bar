@@ -231,7 +231,7 @@ private struct NoticeView: View {
                     // A shared width keeps the text of every line aligned.
                     Image(systemName: line.icon)
                         .frame(width: 18)
-                    Text(line.text)
+                    Text(line.text == "Microphone muted" ? L10n.tr("Microphone muted") : line.text)
                         .font(.system(size: 13, weight: .medium))
                         .lineLimit(1)
                 }
@@ -314,7 +314,7 @@ private struct HoverPreviewView: View {
                     Text("Automatic switching")
                         .font(.system(size: 13, weight: .semibold))
                     Spacer(minLength: 16)
-                    Text(model.isManualMode ? "Off" : "On")
+                    Text(model.isManualMode ? L10n.tr("Off") : L10n.tr("On"))
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                 }
@@ -329,13 +329,13 @@ private struct HoverPreviewView: View {
             VStack(alignment: .leading, spacing: 14) {
                 row(
                     model.currentOutputDevice,
-                    placeholder: "No output",
+                    placeholder: L10n.tr("No output"),
                     showsLevel: model.isVolumeControllable,
                     level: model.volume
                 )
                 row(
                     model.currentInputDevice,
-                    placeholder: "No microphone",
+                    placeholder: L10n.tr("No microphone"),
                     showsLevel: model.isMicrophoneLevelControllable,
                     level: model.microphoneLevel
                 )
@@ -346,6 +346,7 @@ private struct HoverPreviewView: View {
         .padding(.bottom, 12)
         .modifier(PanelBackground())
         .fixedSize()
+        .environment(\.locale, model.appLanguage.locale)
     }
 
     /// Icon, name, and mute status styled as in the device list, with the

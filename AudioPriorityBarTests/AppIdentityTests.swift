@@ -10,6 +10,15 @@ func applicationIdentityIsStable() {
 
 @Test
 @MainActor
+func simplifiedChineseLocalizationBundleLoads() {
+    #expect(L10n.tr("Automatic switching", language: .zhHans) == "自动切换")
+    #expect(L10n.tr("Rename Device", language: .zhHans) == "重命名设备")
+    #expect(L10n.tr("Mic off", language: .zhHans) == "麦已关机")
+    #expect(L10n.tr("Automatic switching", language: .en) == "Automatic switching")
+}
+
+@Test
+@MainActor
 func launchAtLoginShowsApprovalAndRegistrationErrors() {
     let approval = LaunchAtLoginController(
         status: { .requiresApproval },

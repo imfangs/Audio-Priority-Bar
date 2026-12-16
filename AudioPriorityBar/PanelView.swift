@@ -85,8 +85,8 @@ struct PanelView: View {
                     let takeoverName = model.displayName(for: takeover)
                     HStack(spacing: 6) {
                         Text(takeover.role == .input
-                            ? "\(takeoverName) keeps taking the microphone, trying again shortly"
-                            : "macOS keeps switching to \(takeoverName)")
+                            ? L10n.format("%@ keeps taking the microphone, trying again shortly", takeoverName)
+                            : L10n.format("macOS keeps switching to %@", takeoverName))
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                         if takeover.isBluetooth {
@@ -112,14 +112,14 @@ struct PanelView: View {
 
             VStack(spacing: 8) {
                 LevelControl(
-                    name: "Output",
+                    name: L10n.tr("Output"),
                     deviceName: model.currentOutputDevice.map(model.displayName(for:)),
                     icon: model.isActiveOutputMuted ? "speaker.slash.fill" : outputIcon,
                     toggledIcon: model.isActiveOutputMuted ? outputIcon : "speaker.slash.fill",
                     isMuted: model.isActiveOutputMuted,
                     level: model.volume,
                     isControllable: model.isVolumeControllable,
-                    uncontrollableNote: "This device does not allow volume control",
+                    uncontrollableNote: L10n.tr("This device does not allow volume control"),
                     canToggleMute: model.isOutputMutable,
                     toggleMute: { model.setOutputMuted(!model.isActiveOutputMuted) },
                     setLevel: model.setVolume
@@ -127,14 +127,14 @@ struct PanelView: View {
                 .keyboardHighlight(model.keyboardItem == .outputLevel)
                 if model.currentInputID != nil {
                     LevelControl(
-                        name: "Microphone",
+                        name: L10n.tr("Microphone"),
                         deviceName: model.currentInputDevice.map(model.displayName(for:)),
                         icon: model.isMicrophoneMuted ? "mic.slash.fill" : "mic.fill",
                         toggledIcon: model.isMicrophoneMuted ? "mic.fill" : "mic.slash.fill",
                         isMuted: model.isMicrophoneMuted,
                         level: model.microphoneLevel,
                         isControllable: model.isMicrophoneLevelControllable,
-                        uncontrollableNote: "This mic does not allow volume control",
+                        uncontrollableNote: L10n.tr("This mic does not allow volume control"),
                         canToggleMute: model.isMicrophoneMutable,
                         toggleMute: { model.setMicrophoneMuted(!model.isMicrophoneMuted) },
                         setLevel: model.setMicrophoneLevel
@@ -157,8 +157,8 @@ struct PanelView: View {
                         DeviceSectionView(
                             model: model,
                             section: .speaker,
-                            title: "Speakers",
-                            emptyText: "No speakers shown",
+                            title: L10n.tr("Speakers"),
+                            emptyText: L10n.tr("No speakers shown"),
                             devices: model.speakerDevices,
                             currentID: model.currentOutputID,
                             layout: layout,
@@ -171,8 +171,8 @@ struct PanelView: View {
                         DeviceSectionView(
                             model: model,
                             section: .headphone,
-                            title: "Headphones",
-                            emptyText: "No headphones shown",
+                            title: L10n.tr("Headphones"),
+                            emptyText: L10n.tr("No headphones shown"),
                             showsSeparator: true,
                             devices: model.headphoneDevices,
                             currentID: model.currentOutputID,
@@ -186,8 +186,8 @@ struct PanelView: View {
                         DeviceSectionView(
                             model: model,
                             section: .input,
-                            title: "Microphones",
-                            emptyText: "No microphones shown",
+                            title: L10n.tr("Microphones"),
+                            emptyText: L10n.tr("No microphones shown"),
                             showsSeparator: true,
                             devices: model.inputDevices,
                             currentID: model.currentInputID,
@@ -256,6 +256,7 @@ struct PanelView: View {
         // Holds the content to the top while the window catches up with a new
         // height, rather than centering it for a frame.
         .frame(maxHeight: .infinity, alignment: .top)
+        .environment(\.locale, model.appLanguage.locale)
     }
 
     /// The profile in use, and the others to switch to. Shown only once there
@@ -308,24 +309,24 @@ struct PanelView: View {
     /// something the lists and the toggle do not already say.
     private var automationNote: String? {
         guard let current = model.currentOutputDevice else {
-            return "No output selected"
+            return L10n.tr("No output selected")
         }
         if model.isManualMode {
-            return "Your choice stays until you turn this on"
+            return L10n.tr("Your choice stays until you turn this on")
         }
         if model.keptPicks[.output] == current.uid
             || model.currentInputDevice.map({ model.keptPicks[.input] == $0.uid }) == true {
-            return "Your choice stays until a device your list would pick connects"
+            return L10n.tr("Your choice stays until a device your list would pick connects")
         }
         guard let skipped = model.automaticOutputDecision.skipped,
               skipped.device.id != current.id else {
             return nil
         }
         let reason = switch skipped.reason {
-        case .off: "headset off"
-        case .neverAutoSelect: "never auto-selected"
+        case .off: L10n.tr("headset off")
+        case .neverAutoSelect: L10n.tr("never auto-selected")
         }
-        return "Skipping \(skipped.device.name): \(reason)"
+        return L10n.format("Skipping %@: %@", model.displayName(for: skipped.device), reason)
     }
 
     private func finishDrag(at point: CGPoint) {

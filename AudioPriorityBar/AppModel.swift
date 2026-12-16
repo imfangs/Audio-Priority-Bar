@@ -151,6 +151,7 @@ final class AppModel {
     var lightsBusylightWhileRecording: Bool
     var outlinesMenuBarIcon: Bool
     var menuBarDevices: MenuBarDevices
+    var appLanguage: AppLanguage
     var deviceAliases: [String: String]
     var showsMenuBarVolume: Bool
     var pulsesMutedMicrophone: Bool
@@ -274,6 +275,8 @@ final class AppModel {
         lightsBusylightWhileRecording = store.lightsBusylightWhileRecording
         outlinesMenuBarIcon = store.outlinesMenuBarIcon
         menuBarDevices = store.menuBarDevices
+        appLanguage = store.appLanguage
+        L10n.language = store.appLanguage
         deviceAliases = store.deviceAliases
         showsMenuBarVolume = store.showsMenuBarVolume
         pulsesMutedMicrophone = store.pulsesMutedMicrophone

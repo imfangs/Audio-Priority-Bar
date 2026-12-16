@@ -97,6 +97,13 @@ extension AppModel {
         store.menuBarDevices = devices
     }
 
+    func setAppLanguage(_ language: AppLanguage) {
+        DebugLog.shared.write("setting appLanguage = \(language.rawValue)")
+        appLanguage = language
+        L10n.language = language
+        store.appLanguage = language
+    }
+
     func alias(for device: AudioDevice) -> String? {
         DeviceDisplayName.normalizeAlias(deviceAliases[device.uid])
     }

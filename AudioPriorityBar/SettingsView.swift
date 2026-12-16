@@ -8,13 +8,13 @@ import SwiftUI
 enum SettingsPane: CaseIterable {
     case menuBar, devices, profiles, shortcuts, app
 
-    var label: String {
+    @MainActor var label: String {
         switch self {
-        case .menuBar: "Menu Bar"
-        case .devices: "Devices"
-        case .profiles: "Profiles"
-        case .shortcuts: "Shortcuts"
-        case .app: "App"
+        case .menuBar: L10n.tr("Menu Bar")
+        case .devices: L10n.tr("Devices")
+        case .profiles: L10n.tr("Profiles")
+        case .shortcuts: L10n.tr("Shortcuts")
+        case .app: L10n.tr("App")
         }
     }
 
@@ -30,14 +30,14 @@ enum SettingsPane: CaseIterable {
 }
 
 private extension URLCommand {
-    var title: String {
+    @MainActor var title: String {
         switch self {
-        case .toggleMicMute: "Toggle microphone mute"
-        case .muteMic: "Mute microphone"
-        case .unmuteMic: "Unmute microphone"
-        case .toggleAutomatic: "Toggle automatic switching"
-        case .enableAutomatic: "Turn automatic switching on"
-        case .disableAutomatic: "Turn automatic switching off"
+        case .toggleMicMute: L10n.tr("Toggle microphone mute")
+        case .muteMic: L10n.tr("Mute microphone")
+        case .unmuteMic: L10n.tr("Unmute microphone")
+        case .toggleAutomatic: L10n.tr("Toggle automatic switching")
+        case .enableAutomatic: L10n.tr("Turn automatic switching on")
+        case .disableAutomatic: L10n.tr("Turn automatic switching off")
         }
     }
 }
@@ -80,6 +80,7 @@ struct SettingsView: View {
         .frame(width: 460)
         // Each tab is as tall as its content, so the window resizes to fit it.
         .fixedSize(horizontal: false, vertical: true)
+        .environment(\.locale, model.appLanguage.locale)
     }
 
     @ViewBuilder private var menuBar: some View {
@@ -256,6 +257,15 @@ struct SettingsView: View {
 
     @ViewBuilder private var app: some View {
         Section {
+            Picker("Language", selection: Binding(
+                get: { model.appLanguage },
+                set: { model.setAppLanguage($0) }
+            )) {
+                Text("Follow System").tag(AppLanguage.system)
+                Text(verbatim: "简体中文").tag(AppLanguage.zhHans)
+                Text(verbatim: "English").tag(AppLanguage.en)
+            }
+
             Toggle("Open at Login", isOn: Binding(
                 get: { launchAtLogin.isEnabled },
                 set: {
@@ -671,19 +681,23 @@ private struct ProfileRow: View {
 
 @MainActor
 final class SettingsWindowController: NSWindowController {
+    private let model: AppModel
+    private let tabs: NSTabViewController
+
     init(
         model: AppModel,
         launchAtLogin: LaunchAtLoginController,
         updates: UpdateChecker
     ) {
+        self.model = model
         let window = NSWindow(
             contentRect: .zero,
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
-        window.title = "\(appDisplayName) Settings"
         let tabs = NSTabViewController()
+        self.tabs = tabs
         tabs.tabStyle = .toolbar
         for pane in SettingsPane.allCases {
             let hostingController = NSHostingController(
@@ -710,6 +724,27 @@ final class SettingsWindowController: NSWindowController {
         window.isReleasedWhenClosed = false
         window.center()
         super.init(window: window)
+        applyLocalizedTitles()
+        observeLanguage()
+    }
+
+    private func observeLanguage() {
+        withObservationTracking {
+            _ = model.appLanguage
+        } onChange: { [weak self] in
+            Task { @MainActor [weak self] in
+                self?.applyLocalizedTitles()
+                self?.observeLanguage()
+            }
+        }
+    }
+
+    private func applyLocalizedTitles() {
+        window?.title = L10n.format("%@ Settings", appDisplayName)
+        for (index, pane) in SettingsPane.allCases.enumerated()
+        where index < tabs.tabViewItems.count {
+            tabs.tabViewItems[index].label = pane.label
+        }
     }
 
     @available(*, unavailable)

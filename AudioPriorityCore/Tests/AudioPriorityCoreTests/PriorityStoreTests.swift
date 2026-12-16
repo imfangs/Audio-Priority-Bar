@@ -477,6 +477,19 @@ func menuBarShowsNamedDevicesUntilChanged() throws {
 }
 
 @Test
+func appLanguageDefaultsToSystemAndPersists() throws {
+    try withDefaults { defaults in
+        #expect(PriorityStore(defaults: defaults).appLanguage == .system)
+        PriorityStore(defaults: defaults).appLanguage = .zhHans
+        #expect(PriorityStore(defaults: defaults).appLanguage == .zhHans)
+        PriorityStore(defaults: defaults).appLanguage = .en
+        #expect(PriorityStore(defaults: defaults).appLanguage == .en)
+        defaults.set("unknown", forKey: "appLanguage")
+        #expect(PriorityStore(defaults: defaults).appLanguage == .system)
+    }
+}
+
+@Test
 func deviceAliasesPersistNormalizeAndClear() throws {
     try withDefaults { defaults in
         let store = PriorityStore(defaults: defaults)

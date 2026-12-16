@@ -42,6 +42,7 @@ public final class PriorityStore {
         static let profileBeforeFocus = "profileBeforeFocus"
         static let acknowledgedVersion = "acknowledgedVersion"
         static let deviceAliases = "deviceAliases"
+        static let appLanguage = "appLanguage"
     }
 
     /// Marks a microphone muted through its mute property rather than by
@@ -400,6 +401,14 @@ public final class PriorityStore {
                 ?? .bothNamed
         }
         set { defaults.set(newValue.rawValue, forKey: Key.menuBarDevices) }
+    }
+
+    public var appLanguage: AppLanguage {
+        get {
+            defaults.string(forKey: Key.appLanguage).flatMap(AppLanguage.init)
+                ?? .system
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.appLanguage) }
     }
 
     public var deviceAliases: [String: String] {
