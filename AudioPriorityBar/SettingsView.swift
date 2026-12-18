@@ -53,7 +53,7 @@ struct SettingsView: View {
     @State private var logRevision = 0
 
     private static let homePageURL = URL(
-        string: "https://github.com/camguillory/Audio-Priority-Bar/"
+        string: "https://github.com/imfangs/Audio-Priority-Bar/"
     )!
 
     private var version: String {

@@ -1,358 +1,140 @@
 <p align="center">
-  <img src="AudioPriorityBar/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png" width="128" height="128" alt="Audio Priority Bar icon">
+  <img src="AudioPriorityBar/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png" width="116" height="116" alt="Audio Priority Bar 图标">
 </p>
 
-<h1 align="center">Audio Priority Bar</h1>
+<h1 align="center">Audio Priority Bar（中文增强版）</h1>
 
 <p align="center">
-  Rank your headphones, speakers, and microphones once.<br>
-  Your Mac uses the best one that's connected.
-</p>
-
-<p align="center">
-  <a href="https://github.com/camguillory/Audio-Priority-Bar/releases/latest/download/AudioPriorityBar.zip"><img src="https://img.shields.io/badge/Download_for_macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS"></a>
+  <strong>原生 macOS 菜单栏音频与蓝牙设备管家</strong><br>
+  一次排好耳机、扬声器与麦克风顺位，菜单栏抬头看清谁在响、谁在听，告别蓝牙抢麦与大疆无线麦空录。
 </p>
 
 <p align="center">
-  <a href="https://github.com/camguillory/Audio-Priority-Bar/releases/latest"><img src="https://img.shields.io/github/v/release/camguillory/Audio-Priority-Bar?label=release" alt="Latest release"></a>
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/imfangs/Audio-Priority-Bar/releases/latest/download/AudioPriorityBar.zip"><img src="https://img.shields.io/badge/下载_macOS_通用版-000000?style=for-the-badge&logo=apple&logoColor=white" alt="下载 macOS 通用版"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/imfangs/Audio-Priority-Bar/releases/latest"><img src="https://img.shields.io/github/v/release/imfangs/Audio-Priority-Bar?label=最新版本" alt="最新版本"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-blue" alt="macOS 14+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 License"></a>
+  <img src="https://img.shields.io/badge/架构-Apple_Silicon_%2B_Intel-informational" alt="Universal">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/开源协议-GPL--3.0-blue" alt="GPL-3.0"></a>
 </p>
 
-<p align="center">
-  <img src="demo.gif" width="800" alt="A tour of Audio Priority Bar in the menu bar. A Jabra headset and then AirPods connect and the Mac switches to each with a notice. The panel shows the AirPods buds and case battery and the Jabra battery, the Jabra's busylight and sidetone turn on from its row, dragging the Jabra above the AirPods switches the sound at once, and the app switches back when macOS takes over. Picking Studio Display Speakers keeps automatic switching on, the Meeting profile puts the Jabra first, and turning automatic switching off turns the icon red. Option-Shift-M mutes the microphone, a reminder appears when an app records while muted, and a URL unmutes it">
-</p>
+---
 
-## Why
+## 解决哪些日常烦心事
 
-| When | macOS on its own | Audio Priority Bar |
+| 常见场景 | macOS 系统默认行为 | 使用 Audio Priority Bar 后 |
 | --- | --- | --- |
-| A display connects | Sound can move to its speakers | Sound stays on your top device |
-| AirPods take over on their own | They keep the sound | It switches back to your choice |
-| You mute your microphone | In each app | Once, for every app |
+| **连上蓝牙耳机听歌/开会** | 系统顺手把麦克风也切去蓝牙耳机，声音瞬间掉成 16kHz 电话闷糊音质 | 输出切到蓝牙耳机，**麦克风牢牢锁在你的桌面麦 / 外接麦** |
+| **插着大疆无线麦 USB 接收器** | 发射器关机或切去蓝牙模式时，系统仍以为接收器在线，讲话全录成静音 | **只读感知接收器链路状态**：未连发射器标橙色「未连发射器」并自动切去备用麦，连上秒切回并显示电量 |
+| **多设备来回切换** | 菜单栏只有一个小喇叭，根本不知道现在谁在响、谁在收音 | **菜单栏常驻短名**（如 `🎙 大疆麦 · 🎧 索尼`），抬头一眼确认 |
+| **硬件原始名难认** | 系统只显示 `Wireless Mic Rx` 等冰冷代号，还混着虚拟声卡与 iPhone 互通麦 | **自定义设备别名**（换 USB 口也自动跟随），屏蔽虚拟声卡，一键隐藏不用设备 |
+| **外接显示器 / 扩展坞** | 插拔显示器声音经常自己跳去显示器喇叭 | 始终按你的优先级列表自动选择，不被显示器抢走声音 |
 
-## Highlights
+> 本项目基于 [camguillory/Audio-Priority-Bar](https://github.com/camguillory/Audio-Priority-Bar)（GPL-3.0）持续维护，零虚拟声卡驱动、零遥测、纯原生 Swift / CoreAudio 构建。
 
-- **Switches for you.** Headphones first, then speakers, and your top microphone.
-- **Tells you.** A brief notice under the menu bar icon names the device it just picked.
-- **Mute from anywhere.** <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>M</kbd> in any app, or from Shortcuts, Raycast, or a Stream Deck. The menu bar icon turns red while muted.
-- **Shortcuts actions.** Set the output or microphone, mute, or turn automatic switching on or off from a shortcut.
-- **Profiles.** Keep a set of device orders for each setup and switch from the panel, a shortcut, or a Focus.
-- **Bluetooth in one click.** Connect and disconnect paired speakers and headphones from the panel.
-- **Battery at a glance.** AirPods buds and case, and Jabra headsets on a Link dongle.
-- **Jabra headset settings.** Switch noise cancellation, HearThrough, sidetone and the busylight on a Jabra headset on a Link dongle, from its row, or light the busylight while an app uses its microphone. Tested on an Evolve2 85.
-- **Native.** Laid out like the macOS Sound menu, with Liquid Glass on macOS 26, VoiceOver support, and automatic updates.
+---
 
-## Install
+## 本版核心增强
 
-```bash
-brew install --cask camguillory/tap/audio-priority-bar
-```
+在保留上游全部原生能力的基础上，针对中文用户与多耳机 + 无线麦工作流做了 5 项重点增强：
 
-Or [download the app](https://github.com/camguillory/Audio-Priority-Bar/releases/latest/download/AudioPriorityBar.zip),
-unzip it, and move `AudioPriorityBar.app` to `/Applications`. Requires macOS 14
-Sonoma or later, on Apple silicon or Intel.
-
-> [!NOTE]
-> Audio Priority Bar is signed with its own certificate, not an Apple Developer
-> ID, and it isn't notarized. If macOS blocks the first launch, open
-> **System Settings > Privacy & Security** and click **Open Anyway**.
+1. **完整简体中文 / 英文双语界面**：覆盖主面板、右键菜单、设备操作弹窗、悬浮预览与全部 5 个设置页；在 `设置 → 应用 → 界面语言` 中支持「跟随系统 / 简体中文 / English」**即时切换，无需重启**。
+2. **菜单栏常驻设备短名**：默认以「输入图标+短名 · 输出图标+短名」常驻菜单栏，按中英文字符宽度自动截断防撑爆，静音红麦图层精准对齐；右键点菜单栏图标即可一键开关 `菜单栏显示设备短名`。
+3. **自定义设备别名**：在面板设备行点 `⋯` 或右键 → `重命名…`，可把 `Wireless Mic Rx` 等硬件名改成「大疆麦」「索尼」「豆包」；按 CoreAudio UID 持久化，**USB 换口自动跟随**，悬浮预览仍保留原硬件名方便核对。
+4. **大疆 DJI Mic Mini / Mic Mini 2 状态与电量感知**：非抢占只读监听 USB 接收器广播的 DUML 状态帧（VID `0x2CA3` / PID `0x4011`，Interface `6` / Pipe `0x86`）：
+   - 发射器未连接接收器时（关机、超距或处于蓝牙模式），显示橙色 **`未连发射器`** 并自动退回下一顺位麦克风（使用中掉线带 3 秒防抖）；
+   - 发射器重新连上时自动切回，并在行尾显示 7 格电量 / 充电状态 / 低电提醒；
+   - **绝不向接收器写入任何字节**，固件不兼容或无状态包时自动 fail-open，绝不阻断录音。
+5. **首次启动当前设备保序**：新安装首次打开时，自动将当前系统正在使用的输入与输出排到第 1 位，避免刚启动就被系统枚举顺位（如 iPhone 互通麦）抢走麦克风。
 
 <details>
-<summary>Verify the download</summary>
+<summary>查看继承自上游的全部原生能力</summary>
 
-Download `AudioPriorityBar.zip.sha256` from the
-[latest release](https://github.com/camguillory/Audio-Priority-Bar/releases/latest)
-into the same folder as the archive, and check it before unzipping:
+- **独立优先级排序**：耳机、扬声器、麦克风分别维护拖拽顺位，并支持「麦克风顺位跟随当前输出分类」（用耳机和用音箱各配不同麦克风顺位）。
+- **面板内一键连/断蓝牙**：已配对蓝牙耳机和音箱即使关机也留在列表原位，点击直接发起连接；支持 AirPods 双耳与充电盒电量。
+- **防劫持与手选保持**：手动选中的设备会保持到断开或更高顺位设备接入；系统/App 偷偷抢麦时自动夺回。
+- **全局一键静音**：默认 `⌥⇧M` 全局静音所有物理麦克风，菜单栏红麦闪烁提醒，并可在静音时检测是否有应用仍在录音。
+- **多场景方案（Profiles）与自动化**：支持多套设备顺位方案，联动 macOS 专注模式（Focus）、快捷指令（Shortcuts）与 `audioprioritybar://` URL 快捷命令。
+- **虚拟设备与显示器治理**：默认不对虚拟声卡自动选择，支持自动隐藏新接入的 HDMI / DisplayPort 显示器音频。
+- **Jabra Link 耳麦控制**：支持 Jabra Link 接收器上的降噪/通透、侧音、电量与忙碌灯联动。
+
+</details>
+
+---
+
+## 安装与使用
+
+### 方式一：直接下载预编译版（推荐）
+
+支持 **macOS 14 Sonoma 及以上**，Universal 通用安装包同时适配 Apple Silicon（M 系列）与 Intel Mac。
+
+1. 前往 [Releases 页面](https://github.com/imfangs/Audio-Priority-Bar/releases/latest) 下载 `AudioPriorityBar.zip`。
+2. 解压后将 `AudioPriorityBar.app` 拖入 `/Applications`（应用程序）文件夹并打开。
+3. 如需开机自启，右键菜单栏图标 → `设置…` → `应用` → 开启 **登录时自动启动**。
+
+> [!NOTE]
+> 本项目使用个人 ad-hoc 签名，未经 Apple 付费开发者账号公证。首次打开若被 macOS 拦截，请前往 **系统设置 → 隐私与安全性**，在底部点击 **仍要打开**，或在终端执行：
+>
+> ```bash
+> xattr -dr com.apple.quarantine /Applications/AudioPriorityBar.app
+> ```
+
+<details>
+<summary>下载文件 SHA-256 校验</summary>
+
+从 [最新 Release](https://github.com/imfangs/Audio-Priority-Bar/releases/latest) 同时下载 `AudioPriorityBar.zip.sha256` 到同一目录后执行：
 
 ```bash
-cd ~/Downloads
 shasum -a 256 -c AudioPriorityBar.zip.sha256
 ```
 
 </details>
 
-<details>
-<summary>Remove the quarantine attribute instead</summary>
+### 方式二：从源码编译
 
-Advanced users may instead remove only this app's quarantine attribute:
-
-```bash
-xattr -d com.apple.quarantine /Applications/AudioPriorityBar.app
-```
-
-</details>
-
-<details>
-<summary>Upgrading from V1</summary>
-
-V2 imports V1 settings once on first launch (existing V2 values win). The new
-bundle identifier may require re-approving Input Monitoring or Open at Login.
-
-</details>
-
-## Use
-
-Click the icon in the menu bar to open the panel. Drag devices to rank them;
-the active one is highlighted. A device you pick by hand stays until it
-disconnects or a device your list would pick connects. Turn automatic
-switching off to keep it.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
-    <img src="screenshot-light.png" width="380" alt="Audio Priority Bar panel showing automatic switching on with the Desk profile, output and microphone levels, and the Speakers, Headphones and Microphones priority lists, with AirPods and a Jabra headset showing their battery, the Jabra's noise control, sidetone and busylight buttons, and paired Bluetooth devices dimmed while they are off">
-  </picture>
-</p>
-
-<details>
-<summary>How switching works</summary>
-
-- Automatic switching uses the first available headphone, then the first speaker.
-- A device you pick in the panel, Control Center or Sound Settings, or an
-  AirPlay speaker you start from an app like Music, stays until it
-  disconnects or a device your list would pick connects, and automatic
-  switching stays on. Other devices coming and going leave it alone. With
-  automatic switching off, it stays until you turn it back on.
-- When macOS or another app changes the device on its own, as AirPods do when
-  you put them in, Audio Priority Bar switches back to the device you picked,
-  or to your list. A device you connect still takes over if your list would
-  pick it.
-- If macOS takes the output again right after a switch back, as AirPods in
-  your ears can, Audio Priority Bar leaves it and names it in the panel, since
-  each round trip is a gap in the sound. **Fix in Settings** opens the AirPods
-  settings, where choosing **When Last Connected to This Mac** under **Connect
-  to This Mac** stops them switching on their own.
-- The microphone is held instead: each time macOS takes it, Audio Priority Bar
-  takes it back, so a call never ends up on the AirPods microphone. With
-  automatic switching off, this includes a device you connect: it takes the
-  output, and a USB headset brings its microphone too with **Select headset
-  input and output together**. Only if
-  another app takes it back within a second, three times in a row, does it
-  pause for 30 seconds, say so in the panel, and then try again.
-- With **Select headset input and output together** enabled, choosing
-  either half of a physical USB headset selects the other too. For a dock or
-  an audio interface whose microphone you'd rather rank yourself, uncheck
-  **Use Its Microphone Too** in its row's actions menu.
-- With **Microphones follow the output** enabled, speakers and headphones
-  each keep their own microphone order, so moving from headphones to
-  speakers can also move to the desk microphone. A microphone you pick by
-  hand still stays until it disconnects, a microphone your list would pick
-  connects, or the output switches to a category that already ranks it first.
-- With **Mute speakers when headphones disconnect**, on by default, the
-  speakers start muted when the headphones playing disconnect, are turned off
-  or run out of battery.
-- The microphone mute covers every connected microphone, not only the one in
-  use, so a call app or browser tab set to another one hears silence too. It
-  holds through automatic switching and replugs, leaves virtual inputs alone,
-  and quitting the app restores each microphone. A microphone you had muted
-  yourself stays muted.
-- A call app set to a specific speaker or microphone, such as Zoom or Teams in
-  a browser, ignores macOS default changes until its audio is set to the
-  system default.
-
-Speakers, Headphones, and Microphones remain visible in both modes.
-
-</details>
-
-<details>
-<summary>Device controls</summary>
-
-- Drag outputs within or between Speakers and Headphones.
-- Reorder microphones within Microphones. With **Microphones follow the
-  output** on, its heading shows **With speakers** or **With headphones**;
-  pick the other to edit that order without switching anything.
-- Move through the panel with Up and Down, as in a menu. Return or Space uses
-  the highlighted device, mutes or unmutes a volume row, flips a switch, or
-  opens Settings. Left and Right change the highlighted volume, profile, or
-  microphone order, Right opens a device's actions menu, and Escape closes
-  the panel.
-- Use each row's actions menu for keyboard-accessible Move Up, Move Down, and
-  Move to commands. Right-click a row to open the same menu.
-- Hide a device to remove it from Speakers, Headphones, or Microphones, or
-  keep it visible while blocking automatic selection with **Never
-  Auto-Select**.
-- Use **Show hidden and disconnected devices** to manage hidden and
-  disconnected remembered devices.
-- Forget a disconnected device to remove its saved settings.
-- Paired Bluetooth speakers and headphones stay listed at their rank while
-  they are off, dimmed. Click one to connect and use it. Hide one you never
-  use to take it off the list.
-- A Bluetooth device that is connected but not in use shows **Connected**.
-  Hover it and click **Disconnect** to release it.
-- A device with a paired counterpart, like a USB headset's input and output
-  halves, shows an override for the current default: **Mic only** or
-  **Output only** while **Select headset input and output together** is on,
-  or **Use both** while it's off. It appears only when picking it would
-  change something, and the actions menu offers it too.
-- Set the output volume and microphone level by slider or scroll wheel. Click
-  the round icon beside a slider to mute; it turns red while muted.
-- Speakers and headphones are sorted by what each device reports, in any
-  system language.
-
-New HDMI and DisplayPort outputs start hidden; showing one is permanent, and
-**Hide new HDMI and DisplayPort outputs** turns this off for future devices.
-The active device always stays listed, even when hidden.
-
-A monitor with a unique display UUID keeps its priority and visibility when
-its port suffix changes, and AirPlay Screen Mirroring outputs keep their
-priority and overrides across sessions. USB audio devices keep those choices
-after a move when the app has verified that their IDs come from the USB port. Generic HDMI
-outputs with an all-zero UUID keep separate entries. If two matching devices
-appear together, each keeps its current settings and future changes apply to
-its exact device ID. Two identical devices used only one at a time can look
-like a single device moving between ports.
-
-</details>
-
-<details>
-<summary>Menu bar icon</summary>
-
-- The icon shows the current output, like AirPods or headphones, and
-  optionally the microphone, labeled in and out if you like. Unlabeled, a mic
-  that belongs to the output, like the AirPods mic, shares its icon.
-- It can be outlined in Settings to tell it apart from the Sound icon, and can
-  show the volume level beside any device icon. Settings previews the icon as
-  you change it.
-- A muted microphone shows in red and pulses, unless you turn the pulse off in
-  Settings.
-- The icon can turn red while automatic switching is off, as a reminder to
-  turn it back on.
-- Hovering the icon shows the current output and microphone.
-- Option-click the icon to mute the microphone. Right-click it to mute the
-  microphone, or for Settings, Check for Updates, and Quit.
-- A **Microphone muted** reminder appears when an app starts recording while
-  you are muted. Click it to hide it until you next record while muted. It
-  and the switch notices can each be turned off in Settings.
-- While muted, a Bluetooth headset microphone that isn't the one in use stays
-  live, since muting it could drop its sound to call quality. If an app records
-  from it, the reminder names both, for example "Google Chrome is using AirPods
-  Pro, which isn't muted".
-
-</details>
-
-<details>
-<summary>Jabra Link headsets</summary>
-
-The app asks a Jabra Link dongle directly whether its wireless headset is
-powered off, since CoreAudio can't tell, and falls back automatically in
-under a second. Right after replugging, it briefly shows the headset as off
-while the wireless link re-establishes, which is expected, not a bug.
-
-Link 380 is hardware-verified. Link 390 uses the same detection but is
-unverified on hardware
-([details](https://github.com/tobi/AudioPriorityBar/pull/32)). An
-unrecognised dongle fails open rather than being treated as off.
-
-Once the headset answers, its row also offers the settings it keeps itself:
-noise control (Off, Noise Cancellation or HearThrough), sidetone to hear your
-own voice in calls, and the busylight. While a call or an app uses the
-microphone, HearThrough isn't available, and sidetone replaces noise control
-when it's on. A call keeps the busylight on until it ends. A call started with
-the headset's call button ends from the red button on the row. **Light a Jabra
-headset's busylight while an app uses its microphone** in Settings, off by
-default, covers calls in apps that don't signal one, such as Meet or Teams in a
-browser. Tested on an Evolve2 85 behind a Link 380.
-
-</details>
-
-<details>
-<summary>Profiles</summary>
-
-A profile keeps its own Speakers, Headphones, and Microphones orders and
-whether automatic switching is on, for setups like Desk, Meeting, or Travel.
-Hiding, Never Auto-Select, and the other settings are shared by all of them.
-
-- Your current setup is the first profile, **Default**. Add more in
-  **Settings > Profiles**; each starts as a copy of the one in use. Click a
-  name to rename it, or choose **Edit Profiles…** in the panel's profile
-  menu.
-- Rearranging the panel changes the profile in use, with nothing to save.
-- With two or more, the panel heading shows the profile in use; pick another
-  there, in Settings, or with the **Apply Profile** shortcut.
-- Applying a profile selects its top devices at once. One with automatic
-  switching off picks them and then holds them.
-- Under **System Settings > Focus**, add Audio Priority Bar as a Focus filter
-  to apply a profile while that Focus is on. The profile from before returns
-  when it ends.
-- Forgetting a device removes it from every profile. Profiles never drop a
-  device on their own.
-
-</details>
-
-### Automation
-
-The Shortcuts app lists five actions: **Set Output**, **Set Microphone**,
-**Set Microphone Mute**, **Set Automatic Switching**, and **Apply Profile**.
-Picking a device works like a click in the panel, and a device that isn't
-connected stops the shortcut with its name.
-
-URLs control the microphone mute and automatic switching from Shortcuts,
-Raycast, a Stream Deck, or Terminal:
+需要 macOS 14+ 与 Xcode（含 Command Line Tools）。
 
 ```bash
-open "audioprioritybar://toggle-mic-mute"
-open "audioprioritybar://mute-mic"
-open "audioprioritybar://unmute-mic"
-open "audioprioritybar://toggle-automatic"
-open "audioprioritybar://enable-automatic"
-open "audioprioritybar://disable-automatic"
-```
-
-In Shortcuts, add an **Open URLs** action with one of them. The app opens if it
-isn't running. Any other form of the URL is ignored. The Shortcuts tab in
-Settings lists them with a Copy button.
-
-### Permissions
-
-| Permission | When it's asked |
-| --- | --- |
-| Bluetooth | The first time you connect or disconnect a device from the panel |
-| Input Monitoring | May be asked, to tell when a Jabra Link headset is off |
-| Accessibility | Optional, only from Settings, to keep the hover preview off while macOS hides the icon |
-| Login Items | Open at Login may need approval in **System Settings > General > Login Items**, which Settings opens for you |
-
-The mute shortcut needs no permission.
-
-## Contributing
-
-Issues and pull requests are welcome. Open an issue first for anything
-substantial, then branch from `develop` and open the pull request against
-`develop`. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-To report a switching problem, turn on **Keep a debug log** in **Settings >
-App**, make it happen again, click **Export Redacted Log**, and attach the
-file it selects in Downloads. For a quick report, **Recent switches** there
-lists the last 20 switches and why each happened, and **Copy Diagnostics**
-copies them with your settings and device lists. Both replace owner names,
-Bluetooth addresses, serial numbers and display IDs with short tags, and keep
-the vendor and model.
-
-### Build from source
-
-```bash
-git clone https://github.com/camguillory/Audio-Priority-Bar.git
+git clone https://github.com/imfangs/Audio-Priority-Bar.git
 cd Audio-Priority-Bar
 ./build.sh
 ```
 
-The universal app is written to `dist/AudioPriorityBar.app`, signed with the
-release certificate when it is in your keychain and ad-hoc otherwise.
-You can also open `AudioPriorityBar.xcodeproj` in Xcode and build with Command-R.
+编译产物位于 `dist/AudioPriorityBar.app`，复制到 `/Applications` 即可使用。快速单架构调试构建请运行 `./build.sh --dev`；核心单测请运行：
 
-For local development, `./build.sh --dev` builds only your machine's
-architecture in the Debug configuration, which is much faster, and writes
-`dist/AudioPriorityBar-dev.app`, signed the same way.
+```bash
+cd AudioPriorityCore && swift test
+```
 
-## License
+---
 
-[GPL-3.0](LICENSE)
+## 常用操作速查
 
-## Acknowledgments
+- **左键点击菜单栏**：展开设备面板，拖拽调整优先级，点击任意设备立即切换。
+- **重命名设备**：悬停设备行 → 点击 `⋯`（或右键）→ `重命名…`，留空即可恢复原始硬件名。
+- **右键点击菜单栏**：快速静音麦克风、开关 `菜单栏显示设备短名`、打开设置或退出。
+- **按住 `Option` 点击菜单栏**：一键静音 / 取消静音麦克风（或使用快捷键 `⌥⇧M`）。
+- **权限说明**：无需录屏或麦克风采集权限；仅在面板点击连/断蓝牙设备时会请求一次蓝牙权限。
 
-Originally created by [tobi](https://github.com/tobi).
+---
 
-The Jabra GNP framing and pairing-record query are based on
-[jabridge](https://github.com/Watchdog0x/jabridge) by Watchdog0x (Apache-2.0).
+## 大疆无线麦支持边界
 
-Built with SwiftUI, AppKit, CoreAudio, and IOKit.
+- **已实机验证**：DJI Mic Mini / DJI Mic Mini 2 USB-C 接收器（VID `0x2CA3` / PID `0x4011`，固件 `02.03.11.00`，CoreAudio 名称 `Wireless Mic Rx`），包括发射器离线自动降级、重新连上自动切回与实时电量显示。
+- **未覆盖型号**：其他大疆型号（如 DJI Mic 1 / 2）或其他品牌 USB 无线麦若使用不同 PID 或协议，会自动 fail-open 当作普通 USB 麦克风正常使用，欢迎提 Issue 补充设备抓包与适配。
+
+---
+
+## 开源协议与致谢
+
+本项目遵循 [GNU General Public License v3.0](LICENSE) 开源，不含任何遥测、账号系统或联网追踪（本 Fork 本地构建已关闭上游 Sparkle 自动更新，防止覆盖本地定制）。
+
+特别致谢：
+- 上游项目 [camguillory/Audio-Priority-Bar](https://github.com/camguillory/Audio-Priority-Bar) 与初版作者 [tobi/AudioPriorityBar](https://github.com/tobi/AudioPriorityBar)
+- DJI Mic 接收器 DUML 协议逆向与参考实现：[racejohnson/audio-priority-menubar-app](https://github.com/racejohnson/audio-priority-menubar-app)、[lavdeck](https://github.com/piedol/lavdeck)、[DJI-Mic-Control](https://github.com/ShadowBitBasher/DJI-Mic-Control)、[HaloBattery](https://github.com/HeyOkay/HaloBattery)
