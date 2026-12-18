@@ -127,12 +127,14 @@ struct DeviceRow: View {
         // nothing at all because it settles in tens of milliseconds and would
         // only flicker; automatic selection still waits for it internally.
         if linkState == .down {
+            let isDJIMic = device.role == .input && DJIMicDetection.isDJIWirelessMicReceiver(device)
             result.append(Status(
                 icon: "antenna.radiowaves.left.and.right.slash",
-                text: device.role == .input && DJIMicDetection.isDJIWirelessMicReceiver(device)
-                    ? L10n.tr("Mic off")
-                    : L10n.tr("Headset off"),
-                tint: .orange
+                text: isDJIMic ? L10n.tr("Mic unlinked") : L10n.tr("Headset off"),
+                tint: .orange,
+                spokenText: isDJIMic
+                    ? L10n.tr("Receiver connected, but no transmitter is linked (off, out of range, or in Bluetooth mode)")
+                    : nil
             ))
         } else if linkState == .unknown {
             result.append(Status(
